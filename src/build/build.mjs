@@ -78,9 +78,9 @@ function head({ title, description, path, image = '/assets/og.jpg', jsonld = [],
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
+${gtmHead}
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-${gtmHead}
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
   <link rel="canonical" href="${url}">
