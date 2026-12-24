@@ -58,6 +58,20 @@ const arrowRight = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><pat
 const roll = t => `<span class="roll"><span>${t}</span><span aria-hidden="true">${t}</span></span>`;
 
 // ---------- layout ----------
+// Google Tag Manager. Search Console verification needs the head snippet exactly as
+// Google gives it, and the noscript block directly after <body> with nothing in between.
+const gtmHead = `<!-- Google Tag Manager -->
+<script async src="https://www.googletagmanager.com/gtm.js?id=${site.gtmId}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<!-- End Google Tag Manager -->`;
+const gtmBody = `<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=${site.gtmId}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->`;
+
 function head({ title, description, path, image = '/assets/og.jpg', jsonld = [], preload = [] }) {
   const url = site.url + path;
   const ld = jsonld.map(j => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('\n  ');
@@ -66,6 +80,7 @@ function head({ title, description, path, image = '/assets/og.jpg', jsonld = [],
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+${gtmHead}
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(description)}">
   <link rel="canonical" href="${url}">
@@ -201,6 +216,7 @@ function page({ title, description, path, body, bodyClass = '', image, jsonld, p
   const style = accent ? ` style="--cs:${accent}"` : '';
   return `${head({ title, description, path, image, jsonld, preload })}
 <body class="${bodyClass}"${style}>
+${gtmBody}
 ${preloader ? `<div class="preloader" data-preloader>
   <img class="preloader-logo" src="/assets/brand/ek-logo-192.webp" alt="" width="104" height="96">
   <iframe class="preloader-scene" data-src="https://my.spline.design/untitled-e42e33bdae89919f1af0a26b028a02f0/" title="Elombe Kisala 3D logo intro" tabindex="-1" aria-hidden="true"></iframe>

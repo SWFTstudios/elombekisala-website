@@ -1,6 +1,7 @@
 export const site = {
   name: 'Elombe Kisala',
   url: 'https://elombekisala.com',
+  gtmId: 'GTM-TH3SRZTX',
   email: 'elombekisala@gmail.com',
   location: 'Jersey City, NJ · New York',
   linkedin: 'https://www.linkedin.com/in/nsonsa-kisala/',
