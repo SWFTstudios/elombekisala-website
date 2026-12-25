@@ -9,18 +9,18 @@
 @font-face { font-family: "JetBrains Mono"; src: url("/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
 
 :root, [data-theme="dark"] {
-  /* night garden: wet stone, moonlit sand, moss */
-  --bg: #121310;
-  --bg-2: #181a15;
-  --bg-3: #20221c;
-  --fg: #ece6d8;
-  --fg-2: #c3bcac;
-  --muted: #8b8577;
-  --line: rgba(236, 230, 216, 0.12);
-  --line-2: rgba(236, 230, 216, 0.24);
-  --accent: #a9c06f;
-  --accent-ink: #141610;
-  --card: #191b16;
+  /* asleep: deep teal night with a warm sun */
+  --bg: #0a2225;
+  --bg-2: #0e2b2e;
+  --bg-3: #143639;
+  --fg: #f7efe2;
+  --fg-2: #cfdcd5;
+  --muted: #96b0a9;
+  --line: rgba(247, 239, 226, 0.14);
+  --line-2: rgba(247, 239, 226, 0.28);
+  --accent: #ff8a6b;
+  --accent-ink: #2a0d06;
+  --card: #0f2d30;
   --shadow: 0 30px 80px rgba(0, 0, 0, .45);
   --logo-filter: none;
   --grain: .05;
@@ -30,18 +30,18 @@
   color-scheme: dark;
 }
 [data-theme="light"] {
-  /* day garden: raked sand, sumi ink, moss */
-  --bg: #ebe5d8;
-  --bg-2: #e3dccd;
-  --bg-3: #d8cfbd;
-  --fg: #1d1b17;
-  --fg-2: #423d36;
-  --muted: #776f63;
-  --line: rgba(29, 27, 23, 0.12);
-  --line-2: rgba(29, 27, 23, 0.24);
-  --accent: #4b6a2a;
+  /* awake: morning light on cloud */
+  --bg: #fbf1e4;
+  --bg-2: #f6e7d5;
+  --bg-3: #eedac3;
+  --fg: #14302f;
+  --fg-2: #34504d;
+  --muted: #586c68;
+  --line: rgba(20, 48, 47, 0.14);
+  --line-2: rgba(20, 48, 47, 0.28);
+  --accent: #b03f27;
   --accent-ink: #ffffff;
-  --card: #f2ede3;
+  --card: #fff9f0;
   --shadow: 0 24px 60px rgba(60, 48, 30, .14);
   --logo-filter: invert(1);
   --grain: .04;
@@ -180,18 +180,7 @@ a:hover .roll > span, button:hover .roll > span, a:focus-visible .roll > span { 
 .cursor.is-label .cursor-label { opacity: 1; }
 @media (hover: none), (pointer: coarse) { .cursor { display: none; } }
 
-/* ---------- 3D intro + page curtain ---------- */
-.preloader { position: fixed; inset: 0; z-index: 150; display: none; place-items: center; overflow: hidden; background: radial-gradient(circle farthest-corner at 50% 50%, #13151f, #000 136%); }
-.show-intro .preloader { display: grid; cursor: pointer; }
-html.show-intro, html.show-intro body { overflow: hidden; }
-.preloader.is-leaving { opacity: 0; transition: opacity .6s ease; }
-.preloader-skip { position: absolute; right: var(--gutter); bottom: 28px; z-index: 2; color: rgba(239, 237, 232, .6); padding: 8px 14px; border: 1px solid rgba(239, 237, 232, .2); border-radius: 99px; transition: color .3s, border-color .3s; }
-.preloader-skip:hover, .preloader-skip:focus-visible { color: #efede8; border-color: rgba(239, 237, 232, .6); }
-.preloader-logo { grid-area: 1 / 1; width: 104px; height: auto; animation: logo-breathe 1.6s ease-in-out infinite alternate; }
-@keyframes logo-breathe { from { opacity: .35; transform: scale(.96); } to { opacity: .9; transform: scale(1); } }
-/* Same geometry as the original site: a 200% iframe inside a 200% box (4x the viewport, centred). */
-.preloader-scene { position: absolute; left: -150%; top: -150%; width: 400%; height: 400%; border: 0; opacity: 0; transition: opacity .8s ease; pointer-events: none; }
-.preloader.is-scene-ready .preloader-scene { opacity: 1; }
+/* ---------- page curtain ---------- */
 .curtain { display: none; position: fixed; inset: 0; z-index: 140; background: var(--bg-3); pointer-events: none; visibility: hidden; }
 .motion.is-arriving .curtain { visibility: visible; }
 .motion .curtain { display: block; }
@@ -718,7 +707,7 @@ html.show-intro, html.show-intro body { overflow: hidden; }
 /* ---------- print (résumé) ---------- */
 @media print {
   :root, [data-theme] { --bg: #fff; --bg-2: #fff; --bg-3: #fff; --card: #fff; --fg: #111; --fg-2: #333; --muted: #555; --line: #ddd; --line-2: #ccc; --accent: #0a7a3a; }
-  body::after, .site-header, .menu, .cursor, .curtain, .preloader, .cta, .site-footer, .toolkit, .hero-actions, .about-photo, .skip { display: none !important; }
+  body::after, .site-header, .menu, .cursor, .curtain, .cta, .site-footer, .toolkit, .hero-actions, .cs-dream, .cs-dream-link, .about-photo, .skip { display: none !important; }
   .page-hero { padding-top: 0; }
   .display { font-size: 2.6rem; }
   .section, .section-sm { padding-block: 16px; border: 0; }
@@ -736,29 +725,12 @@ html.show-intro, html.show-intro body { overflow: hidden; }
 .preview-art .art .d { stroke-width: 1.4; }
 
 /* ==========================================================================
-   Zen garden ornaments: raked sand around a stone, used in page heads and CTA
+   Sky bands in page heads and CTA (pictures and fades are set in dream.css)
    ========================================================================== */
 .text-link { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--accent); white-space: nowrap; }
 .text-link:hover { text-decoration-color: var(--fg); }
 .page-hero, .hero, .cta { position: relative; isolation: isolate; }
-.page-hero::before, .hero::before, .cta::before {
-  content: ""; position: absolute; z-index: -1; pointer-events: none;
-  width: min(70vw, 900px); aspect-ratio: 1; right: -12vw; top: 0;
-  background:
-    var(--stone) 50% 50% / 15% 11% no-repeat,
-    repeating-radial-gradient(ellipse 50% 42% at 50% 50%, transparent 0 13px, var(--rake) 13px 15px);
-  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent);
-  mask-image: radial-gradient(closest-side, #000 55%, transparent);
-}
-.hero::before { top: auto; bottom: -10%; right: -18vw; opacity: .9; }
-.cta::before { right: auto; left: -16vw; top: 10%; }
-.page-hero::after, .cta::after {
-  content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none;
-  background: repeating-linear-gradient(0deg, transparent 0 13px, var(--rake) 13px 15px);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 40%, #000 70%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 40%, #000 70%, transparent);
-  opacity: .55;
-}
+.page-hero::after, .hero::after, .cta::after { content: ""; position: absolute; z-index: -1; pointer-events: none; }
 .raked { background: repeating-linear-gradient(0deg, transparent 0 13px, var(--rake) 13px 15px); }
 
 /* home: garden teaser */

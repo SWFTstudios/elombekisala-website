@@ -1,0 +1,153 @@
+/* The dream world on the homepage (assets/js/dream). Shown while <html> has .dreaming;
+   otherwise the page underneath is the whole site. */
+.dream { display: none; }
+.dreaming .dream { display: block; }
+html.dreaming, .dreaming body { height: 100%; overflow: hidden; }
+.dreaming #main, .dreaming .site-footer, .dreaming body::after, .dreaming .cursor { display: none; }
+.dreaming body { background: #143a42; }
+
+.dream { --panel: #0c2a2d; --line: #2b5354; --ink: #f7efe2; --soft: #b9cfc8; --coral: #ff8162; --over: #fff6e8; --shade: rgb(8 30 36 / .5); --sky: linear-gradient(#22405f, #7a5f74 48%, #d98f70 78%, #f7ba8b); color: var(--ink); font-size: 16px; line-height: 1.5; }
+[data-mood="night"] .dream { --sky: linear-gradient(#030a16, #0d3438 60%, #1f525b); }
+[data-mood="dawn"] .dream { --sky: linear-gradient(#3f8fd0, #b9d3e0 45%, #ffdcae); --over: #0b2c30; --shade: rgb(255 246 232 / .55); }
+.dream [hidden] { display: none !important; }
+.dream * { min-width: 0; }
+.dream-sky { position: fixed; inset: 0; background: var(--sky); }
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline: 0; opacity: 0; transition: opacity 1.2s; }
+body.ready #gl { opacity: 1; }
+#gl:active { cursor: grabbing; }
+
+.dream button, .dream .b { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 600 15px/1.15 var(--f-sans); min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); cursor: pointer; text-align: center; }
+.dream button:hover, .dream .b:hover { background: #174246; }
+.dream :focus-visible { outline: 3px solid #fff0c0; outline-offset: 2px; border-radius: 12px; }
+.dream button[aria-pressed="true"] { background: var(--ink); color: #0c2a2d; border-color: var(--ink); }
+.dream .main { background: var(--coral); border-color: var(--coral); color: #2a0d06; }
+.dream .main:hover { background: #ff9b80; }
+
+/* the site header floats over the world */
+.dreaming .site-header { background: linear-gradient(var(--hd, rgb(8 26 38 / .62)), transparent); border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; z-index: 60; }
+.dreaming [data-mood="dawn"] .site-header { --hd: rgb(255 246 232 / .75); }
+.dreaming .site-header.is-hidden { transform: none; }
+.dreaming .nav-link { color: var(--fg); }
+.dreaming .menu { z-index: 58; }
+
+/* arrival */
+#intro { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; padding: calc(var(--header-h) + 12px) var(--gutter) 40px; }
+body.intro #intro { display: flex; }
+#intro > div { max-width: min(600px, 48vw); color: #fff8ec; display: grid; gap: 20px; justify-items: start; }
+[data-mood="dawn"] #intro > div { color: #0b2c30; }
+#intro .who { margin: 0; font-size: 1.1rem; font-weight: 600; }
+#intro h1 { margin: 0; font-size: clamp(2.5rem, 5vw, 5rem); line-height: .98; letter-spacing: -0.045em; font-weight: 420; text-wrap: balance; }
+#intro .lead { color: inherit; font-size: 1.2rem; max-width: 40ch; margin: 0; }
+#intro .go { margin-top: 6px; }
+#enter { position: relative; overflow: hidden; min-height: 56px; min-width: 210px; padding: 0 26px; font-size: 17px; isolation: isolate; }
+body:not(.ready) #enter { background: #7c4b45; border-color: transparent; color: #fff; cursor: progress; }
+body:not(.ready) #enter::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #b8533b; transform-origin: left; transform: scaleX(var(--p, 0)); transition: transform .3s; }
+#straight { min-height: 56px; background: var(--panel); }
+body:not(.ready) #straight { visibility: hidden; }
+
+/* roaming */
+#hud { position: fixed; left: var(--gutter); right: var(--gutter); top: calc(var(--header-h) + 6px); display: flex; gap: 8px 16px; align-items: center; flex-wrap: wrap; pointer-events: none; }
+#hud > * { pointer-events: auto; }
+#hire { display: none; }
+@media (max-width: 980px) { #hire { display: inline-flex; } }
+#hint { margin: 0 auto 0 0; font-weight: 600; color: var(--over); text-shadow: 0 1px 12px var(--shade); }
+.seg { display: flex; }
+.seg button { border-radius: 0 !important; margin-left: -1px; }
+.seg button:first-child { border-radius: 12px 0 0 12px !important; margin: 0; } .seg button:last-child { border-radius: 0 12px 12px 0 !important; }
+#deck { position: fixed; left: 0; right: 0; bottom: 0; padding: 0 var(--gutter) 20px; display: grid; gap: 10px; pointer-events: none; }
+#deck > * { pointer-events: auto; }
+#timebar { justify-self: start; display: flex; align-items: center; gap: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 0 16px; min-height: 48px; font-weight: 600; font-size: 15px; width: min(520px, 100%); }
+#timebar label { flex: none; } #time { flex: 1; height: 44px; accent-color: var(--coral); cursor: pointer; } #when { width: 74px; text-align: right; font-variant-numeric: tabular-nums; }
+.row { display: flex; gap: 10px; align-items: center; }
+#index { flex: 1; overflow-x: auto; display: flex; gap: 6px; scrollbar-width: none; }
+#index::-webkit-scrollbar { display: none; }
+#index button { flex: none; font-weight: 500; padding: 0 14px; }
+#index i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+#plain { flex: none; }
+#labels { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+#labels span { position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 600; font-size: 14px; line-height: 1.2; padding: 5px 10px; border-radius: 9px; background: rgb(12 42 45 / .86); color: var(--ink); transition: opacity .25s; will-change: transform; }
+#labels span.j { font-size: 17px; font-weight: 700; background: var(--ink); color: #0c2a2d; }
+#labels span.faint { display: none; }
+
+/* a dream, open */
+#panel { position: fixed; right: 24px; top: calc(var(--header-h) + 4px); max-height: calc(100% - var(--header-h) - 28px); width: 400px; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; display: flex; flex-direction: column; overflow: hidden; z-index: 30; }
+#body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 26px 26px 14px; }
+#close { position: absolute; right: 10px; top: 10px; width: 44px; padding: 0; border-color: transparent; z-index: 1; }
+#body h2 { font-size: 32px; line-height: 1.05; letter-spacing: -.04em; font-weight: 500; padding-right: 40px; text-wrap: balance; }
+#body .kind { margin: 0 44px 8px 0; color: var(--soft); font-size: 15px; }
+#body .dream-line { font-size: 19px; line-height: 1.35; margin: 12px 0 18px; color: #ffd9a8; }
+#body h3 { font-size: 16px; font-weight: 600; margin: 22px 0 8px; }
+#body p { margin: 0 0 12px; }
+#body img { width: 100%; height: auto; border-radius: 12px; margin: 4px 0 6px; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; background: #174246; }
+#body .key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 12px; } #body .key li::before { content: ""; display: inline-block; width: 11px; height: 11px; border-radius: 3px; background: var(--c); margin-right: 8px; }
+.dream .go { display: flex; flex-wrap: wrap; gap: 8px; }
+#body .go { margin: 16px 0 4px; } #body .go > * { flex: 1 1 auto; }
+.dream .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 16px; }
+.dream .tabs button { border-radius: 0; margin-left: -1px; padding: 0 6px; } .dream .tabs button:first-child { border-radius: 12px 0 0 12px; margin: 0; } .dream .tabs button:last-child { border-radius: 0 12px 12px 0; }
+.dream .nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+.dream .nums b { display: block; font-size: 25px; line-height: 1.1; letter-spacing: -.03em; } .dream .nums span { font-size: 14px; line-height: 1.3; color: var(--soft); display: block; margin-top: 3px; }
+.dream .links { display: flex; flex-wrap: wrap; gap: 6px; } .dream .links button { font-weight: 500; font-size: 14px; padding: 0 12px; }
+.dream .small { font-size: 14px; color: var(--soft); }
+.dream blockquote { margin: 14px 0; font-size: 17px; line-height: 1.4; }
+#panel nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 26px 20px; }
+#talk { background: none; border: 0; padding: 0; gap: 14px; }
+#talk .field > span { font-weight: 600; font-size: 15px; }
+#talk input:not([type="checkbox"]), #talk textarea { background: #071f22; color: var(--ink); border-color: #3d6a6a; padding: 12px 14px; }
+#talk textarea { min-height: 104px; }
+#talk ::placeholder { color: #8fb0a9; }
+#talk .main { width: 100%; min-height: 52px; }
+#talk .form-status { margin: 0; color: var(--ink); } #talk a { text-decoration: underline; text-underline-offset: 3px; }
+
+body.in #hud, body.in #index, body.in #plain, body.in #labels, body.film #hud, body.film #deck, body.film #labels, body.film #panel, body.intro #hud, body.intro #deck, body.intro #labels { visibility: hidden; }
+body.in #deck { right: 424px; } body.in:not(.t) #deck { display: none; }
+
+#film { position: fixed; left: 0; right: 0; bottom: 0; padding: 0 24px 34px; display: grid; justify-items: center; gap: 16px; text-align: center; z-index: 30; }
+#film > div { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+#cap { margin: 0; font-weight: 500; font-size: clamp(20px, 2.4vw, 30px); line-height: 1.2; letter-spacing: -.025em; max-width: min(820px, 100%); text-wrap: balance; background: rgb(12 42 45 / .86); border-radius: 16px; padding: 14px 22px; }
+#cap:empty, body.film:not(.tour) :is(#fprev, #fnext) { display: none; }
+#lids i { position: fixed; left: -10%; width: 120%; height: 62%; background: #071c1f; transition: transform .42s cubic-bezier(.6, 0, .4, 1); pointer-events: none; z-index: 55; }
+#lids i:first-child { top: -2%; transform: translateY(-104%); border-radius: 0 0 50% 50% / 0 0 22% 22%; } #lids i:last-child { bottom: -2%; transform: translateY(104%); border-radius: 50% 50% 0 0 / 22% 22% 0 0; }
+#lids.shut i { transform: none; }
+
+@media (max-width: 760px) {
+  #intro { align-items: flex-end; padding-bottom: max(26px, env(safe-area-inset-bottom)); background: linear-gradient(transparent 38%, rgb(8 26 38 / .78) 78%); }
+  [data-mood="dawn"] #intro { background: linear-gradient(transparent 38%, rgb(255 244 228 / .86) 72%); }
+  #intro > div { max-width: none; gap: 14px; } #intro h1 { font-size: clamp(2.1rem, 9.6vw, 2.9rem); } #intro .lead { font-size: 1.05rem; }
+  #intro .go { width: 100%; } #intro .go > * { flex: 1; min-width: 0; padding: 0 12px; }
+  #hud { gap: 8px; } #hint { width: 100%; font-size: 15px; } #hud .seg { display: none; }
+  #deck { padding-bottom: max(14px, env(safe-area-inset-bottom)); } #timebar { gap: 10px; padding: 0 12px; }
+  #labels span { font-size: 13px; padding: 4px 8px; } #labels span.j { font-size: 15px; }
+  #panel { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 54%; max-height: none; border-radius: 20px 20px 0 0; border-width: 1px 0 0; }
+  body.talk #panel { height: 66%; }
+  #body { padding: 20px 18px 8px; } #body h2 { font-size: 26px; } #body .dream-line { font-size: 17px; margin: 8px 0 12px; }
+  #panel nav { padding: 8px 18px max(14px, env(safe-area-inset-bottom)); }
+  body.in #deck { right: 0; bottom: 54%; }
+  #film { padding: 0 14px 20px; } #cap { padding: 12px 16px; }
+}
+@media (max-width: 760px) and (min-width: 480px) { #intro .go > * { flex: 0 1 auto; } }
+@media (max-height: 560px) and (min-width: 761px) { #timebar { display: none; } #intro h1 { font-size: 2.2rem; } #intro .lead { display: none; } }
+@media (prefers-reduced-motion: reduce) { #lids i, #labels span, #gl { transition: none; } }
+
+/* ---------- the dream look on every other page ---------- */
+:is(.page-hero, .hero)::after { inset: 0 0 auto; height: min(74vh, 640px); opacity: 1; background: url("/assets/dream/sky-dusk.webp") 50% 100% / cover; -webkit-mask-image: linear-gradient(#000 20%, transparent); mask-image: linear-gradient(#000 20%, transparent); }
+[data-theme="light"] :is(.page-hero, .hero)::after { background-image: url("/assets/dream/sky-dawn.webp"); }
+[data-theme="dark"] :is(.page-hero, .hero)::after { filter: brightness(.5) saturate(1.25) hue-rotate(-14deg); }
+.page-hero .eyebrow, .hero .eyebrow, .page-hero .muted { color: var(--fg-2); }
+.cta::after { opacity: 1; inset: 30% 0 0; background: url("/assets/dream/sky-dusk.webp") 50% 100% / cover; -webkit-mask-image: linear-gradient(transparent, #000); mask-image: linear-gradient(transparent, #000); }
+[data-theme="light"] .cta::after { background-image: url("/assets/dream/sky-dawn.webp"); }
+[data-theme="dark"] .cta::after { filter: brightness(.5) saturate(1.25) hue-rotate(-14deg); }
+
+.cs-hero { position: relative; isolation: isolate; }
+.cs-dream { display: block; position: relative; height: min(66vh, 620px); overflow: hidden; background: var(--dusk) 50% 42% / cover; -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); }
+.cs-dream::before { content: ""; position: absolute; inset: 0 0 auto; height: 170px; background: linear-gradient(rgb(8 26 38 / .78), transparent); }
+[data-theme="light"] .cs-dream::before { background: linear-gradient(rgb(251 241 228 / .9), transparent); }
+[data-theme="light"] .cs-dream { background-image: var(--dawn); }
+.cs-dream-link { position: absolute; right: var(--gutter); top: calc(min(66vh, 620px) - 130px); }
+.cs-hero.has-dream { padding-top: 0; } .cs-hero.has-dream > .wrap { margin-top: -40px; position: relative; }
+
+.dream-teaser { position: relative; padding-block: clamp(56px, 8vw, 120px); border-top: 1px solid var(--line); }
+.dream-teaser-img { border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); display: block; width: 100%; aspect-ratio: 16 / 10; background: url("/assets/dream/cortex-dusk.webp") 50% 50% / cover; }
+[data-theme="light"] .dream-teaser-img { background-image: url("/assets/dream/cortex-dawn.webp"); }
+
+/* pale project colors need more ink on the morning background */
+[data-theme="light"] .cs-result p { color: color-mix(in oklab, var(--cs) 45%, #14302f); }

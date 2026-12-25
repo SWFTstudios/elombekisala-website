@@ -297,11 +297,7 @@
     return tl;
   }
 
-  /* The 3D intro runs from an inline script in the page; start the hero when it ends. */
-  if (html.classList.contains('show-intro')) {
-    if (lenis) lenis.stop();
-    document.addEventListener('ek:intro-done', function () { if (lenis) lenis.start(); heroIn(); }, { once: true });
-  } else heroIn();
+  heroIn();
 
   /* section headings: line reveals */
   $$('[data-split]').forEach(function (el) {

@@ -12,8 +12,12 @@ const branchData = JSON.parse(readJSON(new URL('./data/branches.json', import.me
 import { site, nav, toolkit, capabilities, experience, education, testimonials, process as steps } from './data/site.mjs';
 import { groups, services } from './data/services.mjs';
 import { art, preview } from './data/art.mjs';
+import { DREAMS } from '../../assets/js/dream/data.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+// Which dream on the homepage belongs to which case study.
+const dreamOf = Object.fromEntries(Object.entries(DREAMS).map(([k, d]) => [d.slug, k]));
+for (const p of projects) if (!dreamOf[p.slug]) console.warn(`No dream yet for ${p.slug}: add one to assets/js/dream/data.js and scenes.js.`);
 const commits = JSON.parse(readFileSync(join(ROOT, 'src/build/data/commits.json'), 'utf8'));
 const posts = JSON.parse(readFileSync(join(ROOT, 'content/posts.json'), 'utf8'));
 
@@ -91,20 +95,21 @@ ${gtmHead}
   <meta property="og:url" content="${url}">
   <meta property="og:image" content="${site.url}${image}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#121310" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#ebe5d8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a2225" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fbf1e4" media="(prefers-color-scheme: light)">
   <meta name="color-scheme" content="dark light">
   <link rel="icon" href="/assets/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="preload" href="/fonts/Satoshi-Variable.woff2" as="font" type="font/woff2" crossorigin>
   ${preload.map(p => `<link rel="preload" href="${p}" as="image" fetchpriority="high">`).join('\n  ')}
   <link rel="stylesheet" href="/assets/css/site.css?v=${ver('assets/css/site.css')}">
+  <link rel="stylesheet" href="/assets/css/dream.css?v=${ver('assets/css/dream.css')}">
   <script>
     (function(d){var h=d.documentElement;h.classList.add('js');
     var t;try{t=localStorage.getItem('ek-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';h.setAttribute('data-theme',t);
     if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('motion');
     var arr=false;try{arr=!!sessionStorage.getItem('ek-transition')}catch(e){}if(arr)h.classList.add('is-arriving');
-    if((location.pathname==='/'||location.pathname==='/index.html')&&!arr)h.classList.add('show-intro');
+    if(location.pathname==='/'||location.pathname==='/index.html'){var v;try{v=localStorage.getItem('ek-view')}catch(e){}if(v!=='simple'&&window.WebGL2RenderingContext)h.classList.add('dreaming')}
     setTimeout(function(){if(!h.classList.contains('ready'))h.classList.remove('motion','is-arriving')},3500);})(document);
   </script>
   ${ld}
@@ -212,39 +217,15 @@ function footer() {
 </footer>`;
 }
 
-function page({ title, description, path, body, bodyClass = '', image, jsonld, preload, accent, showCta = true, preloader = false }) {
+function page({ title, description, path, body, bodyClass = '', image, jsonld, preload, accent, showCta = true, world = '' }) {
   const style = accent ? ` style="--cs:${accent}"` : '';
   return `${head({ title, description, path, image, jsonld, preload })}
 <body class="${bodyClass}"${style}>
 ${gtmBody}
-${preloader ? `<div class="preloader" data-preloader>
-  <img class="preloader-logo" src="/assets/brand/ek-logo-192.webp" alt="" width="104" height="96">
-  <iframe class="preloader-scene" data-src="https://my.spline.design/untitled-e42e33bdae89919f1af0a26b028a02f0/" title="Elombe Kisala 3D logo intro" tabindex="-1" aria-hidden="true"></iframe>
-  <button type="button" class="preloader-skip mono" data-intro-skip>skip intro</button>
-</div>
-<script>
-/* 3D logo intro: runs on its own, before the page scripts load. The original
-   site's timing: the scene plays ~4.4s after it loads, then fades over 0.6s. */
-(function () {
-  var h = document.documentElement, p = document.querySelector('[data-preloader]');
-  if (!p) return;
-  if (!h.classList.contains('show-intro')) { p.remove(); return; }
-  var f = p.querySelector('iframe'), done = false, t;
-  function end() {
-    if (done) return; done = true; clearTimeout(t);
-    p.classList.add('is-leaving');
-    setTimeout(function () { p.remove(); h.classList.remove('show-intro'); document.dispatchEvent(new Event('ek:intro-done')); }, 600);
-  }
-  f.addEventListener('load', function () { p.classList.add('is-scene-ready'); clearTimeout(t); t = setTimeout(end, 4400); });
-  f.src = f.getAttribute('data-src');
-  t = setTimeout(end, 9000); // never hold the page if the scene can't load
-  p.addEventListener('click', end);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') end(); });
-})();
-</script>` : ''}
 <div class="curtain" data-curtain aria-hidden="true"><img src="/assets/brand/ek-logo-192.webp" alt="" width="104" height="96"></div>
 <div class="cursor" data-cursor-el aria-hidden="true"><span class="cursor-label" data-cursor-label></span></div>
 ${header(path)}
+${world}
 <main id="main">
 ${body}
 ${showCta ? cta() : ''}
@@ -371,6 +352,74 @@ function servicesTeaser() {
 }
 
 // ---------- home ----------
+// The 3D world on the homepage. The rest of the page is the simple version: it shows
+// without JavaScript or WebGL, and when a visitor asks for it.
+function dreamWorld() {
+  const live = Object.fromEntries(projects.map(p => [p.slug, { live: p.live?.url || '', shot: small(p) }]));
+  const field = (name, label, attrs = '') => `<label class="field"><span>${label}</span><input name="${name}" ${attrs}></label>`;
+  return `
+<div class="dream" data-dream data-lenis-prevent>
+  <div class="dream-sky"></div>
+  <canvas id="gl" aria-label="A 3D world of floating islands, one for each project. Use the buttons to open them."></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <section id="intro" aria-label="Welcome">
+    <div>
+      <p class="who">Elombe Kisala, designer and developer in Jersey City</p>
+      <h1>I design and build websites, stores and apps.</h1>
+      <p class="lead">Every one of them started in here. Come in and walk through the dreams behind the work.</p>
+      <div class="go"><button type="button" id="enter" class="main">Falling asleep…</button><button type="button" id="straight">Skip to the work</button></div>
+    </div>
+  </section>
+  <div id="hud">
+    <p id="hint">Drag to look around.</p>
+    <button type="button" id="play" class="main">Take the tour</button>
+    <button type="button" id="fit">See it all</button>
+    <button type="button" id="hire">Let’s talk</button>
+    <div class="seg" role="group" aria-label="Sky"><button type="button" data-mood="night">Night</button><button type="button" data-mood="dusk">Dusk</button><button type="button" data-mood="dawn">Dawn</button></div>
+  </div>
+  <aside id="panel" hidden aria-live="polite">
+    <button type="button" id="close" aria-label="Back to the world"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14"/></svg></button>
+    <div id="body"></div>
+    <nav aria-label="Dreams"><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button></nav>
+  </aside>
+  <div id="deck">
+    <div id="timebar"><label for="time">Wind back time</label><input id="time" type="range" min="0" max="40" value="40"><output id="when" for="time"></output></div>
+    <div class="row"><div id="index" role="group" aria-label="All dreams"></div><button type="button" id="plain">Simple version</button></div>
+  </div>
+  <div id="film" hidden><p id="cap" aria-live="polite"></p><div><button type="button" id="fprev">Back</button><button type="button" id="fnext">Next</button><button type="button" id="fstop">Skip</button></div></div>
+  <div id="lids" aria-hidden="true"><i></i><i></i></div>
+  <div hidden><form id="talk" class="form" data-contact-form action="https://formsubmit.co/${site.email}" method="POST">
+    <input type="hidden" name="_subject" value="New inquiry from elombekisala.com">
+    <input type="hidden" name="_template" value="table">
+    <input type="hidden" name="_captcha" value="false">
+    <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label class="field"><span>What you’re dreaming of</span><textarea name="message" rows="4" required placeholder="What it is, who it’s for, and when you’d like it to be real."></textarea></label>
+    ${field('name', 'Your name', 'autocomplete="name" required')}
+    ${field('email', 'Email', 'type="email" autocomplete="email" required')}
+    <button type="submit" class="main">Send it to Elombe</button>
+    <p class="form-status" role="status" data-form-status>I reply within one business day. Or write to <a href="mailto:${site.email}">${site.email}</a>.</p>
+  </form></div>
+</div>
+<script type="application/json" id="dream-data">${JSON.stringify(live).replace(/</g, '\\u003c')}</script>
+<script type="importmap">{"imports":{"three":"/assets/vendor/three/three.module.min.js","three/addons/":"/assets/vendor/three/addons/"}}</script>
+<script>if(document.documentElement.classList.contains('dreaming')){var m=document.createElement('script');m.type='module';m.src='/assets/js/dream/app.js?v=${ver('assets/js/dream/app.js')}';m.onerror=function(){document.documentElement.classList.remove('dreaming')};document.head.appendChild(m)}</script>`;
+}
+
+// Shown in the simple version, to go back into the dream.
+function dreamTeaser() {
+  return `
+<section class="dream-teaser">
+  <div class="wrap garden-teaser-grid">
+    <div class="garden-teaser-copy">
+      <h2 class="h2">This site has a <em class="em">dream version.</em></h2>
+      <p class="lead muted">${projects.length} projects as floating islands in 3D, joined like neurons. Walk around, wind back time, or take the tour.</p>
+      <button type="button" class="btn btn-lg" onclick="try{localStorage.removeItem('ek-view')}catch(e){}scrollTo(0,0);location.reload()">${roll('Enter the dream')} ${arrowRight}</button>
+    </div>
+    <div class="dream-teaser-img" role="img" aria-label="A brain-shaped tree on a floating island above the clouds"></div>
+  </div>
+</section>`;
+}
+
 function home() {
   const featured = projects.filter(p => p.featured).sort((a, b) => a.featured - b.featured);
   const rest = projects.filter(p => !p.featured);
@@ -416,9 +465,11 @@ function home() {
   </div>
 </section>
 
-${gardenTeaser()}
+${dreamTeaser()}
 
 ${editorSection()}
+
+${gardenTeaser()}
 
 ${servicesTeaser()}
 
@@ -492,7 +543,7 @@ ${toolkitSection()}
     path: '/',
     body,
     bodyClass: 'is-home',
-    preloader: true,
+    world: dreamWorld(),
     jsonld: [{
       '@context': 'https://schema.org', '@type': 'Person', name: site.name, url: site.url, email: site.email,
       jobTitle: 'Designer & Developer', address: { '@type': 'PostalAddress', addressLocality: 'Jersey City', addressRegion: 'NJ' },
@@ -536,7 +587,7 @@ function workIndex() {
   <div class="wrap">
     <p class="eyebrow" data-hero-in>Work · ${projects.length} case studies</p>
     <h1 class="display" data-split-hero>Selected <em class="em">work</em></h1>
-    <p class="lead muted page-lead" data-hero-in>Web apps, Shopify stores, brand sites, internal tools and a native iOS app. Every case study is written from the project’s code and commit history. <a class="text-link" href="/garden/">See them grown as bonsai →</a></p>
+    <p class="lead muted page-lead" data-hero-in>Web apps, Shopify stores, brand sites, internal tools and a native iOS app. Every case study is written from the project’s code and commit history. <a class="text-link" href="/">Walk through them in 3D</a> or <a class="text-link" href="/garden/">see them grown as bonsai</a>.</p>
   </div>
 </section>
 <section class="section-sm">
@@ -657,6 +708,7 @@ function garden() {
 function caseStudy(p, i) {
   const next = ordered[(ordered.indexOf(p) + 1) % ordered.length];
   const entries = commits[p.slug] || [];
+  const dream = dreamOf[p.slug];
   const meta = [
     ['Client', p.client], ['Role', p.role], ['Timeline', p.timeline], ['Platform', p.platform],
     ...(p.live ? [['Live', `<a href="${p.live.url}" target="_blank" rel="noopener" class="ulink">${esc(p.live.label)} ${arrow}</a>`]] : [['Access', 'Internal tool']])
@@ -697,7 +749,9 @@ function caseStudy(p, i) {
 
   const body = `
 <article class="cs">
-  <header class="cs-hero">
+  <header class="cs-hero${dream ? ' has-dream' : ''}">
+    ${dream ? `<div class="cs-dream" role="img" aria-label="${esc(DREAMS[dream].dream)}" style="--dusk:url(/assets/dream/${dream}-dusk.webp);--dawn:url(/assets/dream/${dream}-dawn.webp)"></div>
+    <a class="btn cs-dream-link" href="/#${dream}">${roll('Step inside this dream')} ${arrowRight}</a>` : ''}
     <div class="wrap">
       <a href="/work/" class="back mono" data-hero-in>← All work</a>
       <p class="eyebrow" data-hero-in>${esc(p.kind.toLowerCase())} · ${esc(p.year)}</p>

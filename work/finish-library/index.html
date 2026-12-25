@@ -21,20 +21,21 @@
   <meta property="og:url" content="https://elombekisala.com/work/finish-library/">
   <meta property="og:image" content="https://elombekisala.com/assets/work/finish-library/cover-sm.webp">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#121310" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#ebe5d8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a2225" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fbf1e4" media="(prefers-color-scheme: light)">
   <meta name="color-scheme" content="dark light">
   <link rel="icon" href="/assets/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="preload" href="/fonts/Satoshi-Variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/work/finish-library/cover.webp" as="image" fetchpriority="high">
-  <link rel="stylesheet" href="/assets/css/site.css?v=5bc67e67">
+  <link rel="stylesheet" href="/assets/css/site.css?v=d09e0dfb">
+  <link rel="stylesheet" href="/assets/css/dream.css?v=1e3dcbb2">
   <script>
     (function(d){var h=d.documentElement;h.classList.add('js');
     var t;try{t=localStorage.getItem('ek-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';h.setAttribute('data-theme',t);
     if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('motion');
     var arr=false;try{arr=!!sessionStorage.getItem('ek-transition')}catch(e){}if(arr)h.classList.add('is-arriving');
-    if((location.pathname==='/'||location.pathname==='/index.html')&&!arr)h.classList.add('show-intro');
+    if(location.pathname==='/'||location.pathname==='/index.html'){var v;try{v=localStorage.getItem('ek-view')}catch(e){}if(v!=='simple'&&window.WebGL2RenderingContext)h.classList.add('dreaming')}
     setTimeout(function(){if(!h.classList.contains('ready'))h.classList.remove('motion','is-arriving')},3500);})(document);
   </script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Core Home Finish Library case study","about":"A 3D configurator that replaced Excel and PowerPoint render specs for Core Home’s product development and design teams.","author":{"@type":"Person","name":"Elombe Kisala","url":"https://elombekisala.com"},"image":"https://elombekisala.com/assets/work/finish-library/cover.webp","url":"https://elombekisala.com/work/finish-library/"}</script>
@@ -43,7 +44,6 @@
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TH3SRZTX" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
-
 <div class="curtain" data-curtain aria-hidden="true"><img src="/assets/brand/ek-logo-192.webp" alt="" width="104" height="96"></div>
 <div class="cursor" data-cursor-el aria-hidden="true"><span class="cursor-label" data-cursor-label></span></div>
 
@@ -79,10 +79,13 @@
     <div class="menu-social"><a href="https://www.linkedin.com/in/nsonsa-kisala/" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/elombekisala" target="_blank" rel="noopener">GitHub</a></div>
   </div>
 </div>
+
 <main id="main">
 
 <article class="cs">
-  <header class="cs-hero">
+  <header class="cs-hero has-dream">
+    <div class="cs-dream" role="img" aria-label="An endless library of vessels" style="--dusk:url(/assets/dream/finish-dusk.webp);--dawn:url(/assets/dream/finish-dawn.webp)"></div>
+    <a class="btn cs-dream-link" href="/#finish"><span class="roll"><span>Step inside this dream</span><span aria-hidden="true">Step inside this dream</span></span> <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
     <div class="wrap">
       <a href="/work/" class="back mono" data-hero-in>← All work</a>
       <p class="eyebrow" data-hero-in>internal tool · 2026</p>
@@ -179,6 +182,6 @@
 <script src="/assets/vendor/ScrollTrigger.min.js" defer></script>
 <script src="/assets/vendor/SplitText.min.js" defer></script>
 <script src="/assets/vendor/lenis.min.js" defer></script>
-<script src="/assets/js/site.js?v=0476ad44" defer></script>
+<script src="/assets/js/site.js?v=1b8a0bbb" defer></script>
 </body>
 </html>
