@@ -151,3 +151,29 @@ body.in #deck { right: 424px; } body.in:not(.t) #deck { display: none; }
 
 /* pale project colors need more ink on the morning background */
 [data-theme="light"] .cs-result p { color: color-mix(in oklab, var(--cs) 45%, #14302f); }
+
+.dream-teaser-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
+.dream-teaser-copy { display: grid; gap: 18px; justify-items: start; }
+.no3d-note { display: none; } .no3d .no3d-note { display: block; } .no3d .dream-teaser .btn { display: none; }
+
+/* works in progress: the simple version's garden, then the same list in the dream */
+.garden-wip { padding-block: clamp(56px, 8vw, 120px); border-top: 1px solid var(--line); scroll-margin-top: calc(var(--header-h) - 1px); }
+.garden-wip-head { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(28px, 5vw, 80px); align-items: center; margin-bottom: clamp(28px, 4vw, 56px); }
+.garden-wip-head .lead { margin-top: 18px; }
+.garden-wip-img { border-radius: var(--radius-lg); aspect-ratio: 16 / 9; background: url("/assets/dream/garden-dusk.webp") 50% 50% / cover; box-shadow: var(--shadow); }
+[data-theme="light"] .garden-wip-img { background-image: url("/assets/dream/garden-dawn.webp"); }
+.garden-wip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: clamp(28px, 3vw, 40px) clamp(20px, 2.4vw, 36px); }
+.wip { display: flex; flex-direction: column; gap: 8px; }
+.wip img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 14px; margin-bottom: 8px; }
+.wip h3 { font-size: 1.5rem; letter-spacing: -.03em; font-weight: 500; }
+.wip-kind, .wip-stage { color: var(--muted); font-size: .95rem; }
+.dream .plants { display: grid; gap: 10px; margin: 18px 0 8px; }
+.dream .plants button { display: grid; justify-items: start; justify-content: stretch; gap: 3px; text-align: left; padding: 14px; border-radius: 14px; font-weight: 400; line-height: 1.4; background: #10363a; }
+.dream .plants button:hover { background: #174246; }
+.dream .plants button[aria-pressed="true"] { background: #174246; color: var(--ink); border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); }
+.dream .plants b { font-size: 19px; font-weight: 600; } .dream .plants span, .dream .plants small { color: var(--soft); font-size: 14px; } .dream .plants em { font-style: normal; font-size: 15px; margin: 4px 0; }
+.dream .plants i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); margin-right: 7px; }
+/* a card opens when you walk up to its plant */
+.dream .plants button[aria-pressed="false"] :is(img, em) { display: none; }
+#body .plants img { margin: 0 0 8px; border-radius: 9px; aspect-ratio: 16 / 8; }
+@media (max-width: 980px) { .dream-teaser-grid, .garden-wip-head { grid-template-columns: minmax(0, 1fr); } }

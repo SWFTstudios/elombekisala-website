@@ -16,11 +16,26 @@ export const PLACES = {
   cortex: { name: 'The cortex', kind: 'Who’s dreaming', color: '#5fd6a8', act: 'Fire a thought', line: 'Every branch runs out to something I built.',
     html: '<p>I’m Elombe, a designer and developer in Jersey City. I lead web development for Core Home’s family of consumer brands, run SWFT Studios, and ship products of my own.</p><p>I can direct the look, write the code, wire up payments and automation, and shoot the video.</p><p class="small">The twigs on each branch are that project’s real git branches. Merged ones curl back in. Open ones end in a loose spark.</p>',
     links: [['/about/', 'About and résumé'], ['/services/', 'Services']] },
+  garden: { name: 'The garden', kind: 'Still growing', color: '#8fd06a', act: 'Water everything', line: 'Works in progress, tended until they’re ready to show.', from: '2026-03', links: [] },
   time: { name: 'The timescape', kind: 'When it all happened', color: '#f2c14e', act: 'Turn back time', line: 'A year and a bit of work, folded into a wheel.',
     html: '<p>Every tower is one week of commits since September 2025, read from 16 public repositories. Taller means more commits.</p><ul class="key"><li style="--c:#f2c14e">My own projects</li><li style="--c:#ff7a5e">Client work</li><li style="--c:#4db8a4">Core Home brands</li></ul><p>Wind the slider back and the dreams sink out of the world until the month they began.</p>',
     links: [['/work/', 'See all the work']] },
   wake: { name: 'Let’s talk', kind: 'You’re awake', color: '#ffd9a0', line: 'What have you been dreaming of building?', links: [] }
 };
+
+// What is still being built. Each one is a plant in the garden: pick one to see a preview.
+// at: where it grows on the island. planted and watered: months of the first and latest commit.
+// shot (optional): a 960 x 600 picture. When one is ready to show, give it a case study and a dream, and remove it here.
+export const GARDEN = [
+  { key: 'steez', name: 'STEEZ!', kind: 'Ski and snowboard sim', stage: 'Nearly in bloom', planted: 'Dec 2026', watered: 'Dec 2026', color: '#c6ff2e', at: [-2, -1.6], shot: '/assets/garden/wip/steez.webp',
+    text: 'Learn a trick, see the physics behind it, then ride it down real mountains with friends.' },
+  { key: 'parlons', name: 'Parlons', kind: 'French learning app', stage: 'Climbing', planted: 'Nov 2026', watered: 'Dec 2026', color: '#8d8bff', at: [2, -1.6], shot: '/assets/garden/wip/parlons.webp',
+    text: 'French through the patterns people reuse in real conversation, about seven minutes a day.' },
+  { key: 'greenzone', name: 'Green Zone', kind: 'Map for property scouts', stage: 'First leaves', planted: 'Jul 2026', watered: 'Oct 2026', color: '#4fc26b', at: [2, 1.6], shot: '/assets/garden/wip/green-zone.webp',
+    text: 'Paint each street green, yellow or red as you drive, and keep a map of where you want to invest.' },
+  { key: 'trainerkit', name: 'Trainer Kit', kind: 'Platform for personal trainers', stage: 'Seedling', planted: 'Mar 2026', watered: 'Oct 2026', color: '#ff8162', at: [-2, 1.6],
+    text: 'A website, booking and payments in one place for independent trainers.' }
+];
 
 // links: other dream -> the tool or idea they share. from: month the project began.
 // size 1 = signature dream, size 0 = smaller vignette. b: m = merged branch, o = open branch.

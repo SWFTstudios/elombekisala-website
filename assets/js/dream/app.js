@@ -1,7 +1,7 @@
 import { THREE, Builder, LITE, rng, halo, dust, grass, setTime, PUFF } from './kit.js';
 import { Lens } from './lens.js';
-import { PLACES, DREAMS, WEEKS, WEEK0 } from './data.js';
-import { MODELS } from './scenes.js';
+import { PLACES, DREAMS, GARDEN, WEEKS, WEEK0 } from './data.js';
+import { MODELS, tend } from './scenes.js';
 // The dream world on the homepage: arrival, the fall, roaming, dreams, the guided tour and contact.
 const $ = id => document.getElementById(id), { sin, cos, PI, min, max, abs, hypot } = Math, TAU = PI * 2;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -9,7 +9,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)'), lerp = (a, b, k) =>
 const TOUCH = matchMedia('(pointer: coarse)').matches, ROAM = TOUCH ? 'Drag to look around. Tap a dream to step in.' : 'Drag to look around. Click a dream to step in.';
 const root = document.documentElement, store = (k, v) => { try { return v === undefined ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v); } catch (e) { return null; } };
 // Without 3D, the page underneath is shown instead.
-const simple = () => { root.classList.remove('dreaming'); dispatchEvent(new Event('resize')); };
+const simple = () => { root.classList.add('no3d'); root.classList.remove('dreaming'); dispatchEvent(new Event('resize')); };
 const phone = () => innerWidth <= 760, tall = innerHeight > innerWidth * 1.1;
 
 const canvas = $('gl');
@@ -36,7 +36,7 @@ new MutationObserver(() => { const light = root.dataset.theme === 'light'; if (l
 
 // ---- where every island sits. On tall screens the journey runs top to bottom.
 const at = {}, put = (k, x, z) => { at[k] = tall ? new THREE.Vector3(z, 0, x) : new THREE.Vector3(x, 0, z); };
-put('sleeper', -76, 8); put('fall', -56, -3); put('cortex', 0, 0); put('time', 57, -3); put('wake', 77, 8);
+put('sleeper', -76, 8); put('fall', -56, -3); put('cortex', 0, 0); put('garden', 19, 0); put('time', 57, -3); put('wake', 77, 8);
 const ring = (keys, rx, rz, a0, a1, side) => keys.forEach((k, i) => { const a = lerp(a0, a1, keys.length > 1 ? i / (keys.length - 1) : .5) * PI / 180; put(k, -cos(a) * rx, side * sin(a) * rz); });
 ring(['snooze', 'swft', 'lingala', 'spice'], 33, 23, 24, 156, -1);
 ring(['bbme', 'roller', 'kiosk', 'blurred', 'fizz', 'finish'], 35, 27, 16, 164, 1);
@@ -44,10 +44,10 @@ ring(['bklyn', 'manna', 'tal', 'thyme', 'corehome'], 46, 41, 38, 142, -1);
 ring(['alpha', 'winslow', 'alder', 'reports'], 44, 43, 46, 134, 1);
 
 // ---- grow every scene
-const VIEW = { sleeper: [4.4, 21, .22, .06], fall: [5, 33, .5, .72], cortex: [5.2, 33, .4, .34], time: [7, 36, .3, .16], wake: [2.6, 24, .35, .3] };
-const GRASS = { cortex: [7, '#4f9a5c', .3], lingala: [5.2, '#5c9a45', .26], alder: [3.7, '#5b9455', .24], manna: [3.7, '#7a9a4a', .24], winslow: [3.7, '#6f9450', .22], alpha: [3.7, '#7d9e5c', .22], wake: [5.8, '#c79a55', .34, .3], snooze: [5.2, '#4f8f7a', .22] };
+const VIEW = { sleeper: [4.4, 21, .22, .06], fall: [5, 33, .5, .72], cortex: [5.2, 33, .4, .34], garden: [1.1, 21, .5, .42], time: [7, 36, .3, .16], wake: [2.6, 24, .35, .3] };
+const GRASS = { garden: [4.6, '#6fa257', .15, .7], cortex: [7, '#4f9a5c', .3], lingala: [5.2, '#5c9a45', .26], alder: [3.7, '#5b9455', .24], manna: [3.7, '#7a9a4a', .24], winslow: [3.7, '#6f9450', .22], alpha: [3.7, '#7d9e5c', .22], wake: [5.8, '#c79a55', .34, .3], snooze: [5.2, '#4f8f7a', .22] };
 const HIGH = { swft: 3.1, bbme: 3.3, finish: 2.9, fizz: 3.2, spice: 2.5, blurred: 3.7, kiosk: 2.8, snooze: 2.6 };
-const S = {}, keys = ['cortex', ...Object.keys(DREAMS), 'time', 'wake', 'sleeper', 'fall'], stops = keys.slice(0, -2); // stops: what Previous and Next walk through
+const S = {}, keys = ['cortex', 'garden', ...Object.keys(DREAMS), 'time', 'wake', 'sleeper', 'fall'], stops = keys.slice(0, -2); // stops: what Previous and Next walk through
 const labels = $('labels');
 function grow(k, i) {
   const info = PLACES[k] || DREAMS[k], root = new THREE.Group(), g = new THREE.Group(), b = new Builder(i + 1), tick = MODELS[k]({ b, g });
@@ -75,7 +75,7 @@ function neurons() {
     const s = halo(world, DREAMS[k].color, 2.6, 0, 0, 0, .95); pulses.push({ k, s, curve, o: r(), v: .07 + r() * .05 });
   }
   // stepping path along the journey
-  const path = new Builder(9); let lastK = null; for (const k of ['sleeper', 'fall', 'cortex', 'time', 'wake']) { if (lastK) { const a = at[lastK], c = at[k], n = Math.round(a.distanceTo(c) / 1.9); for (let i = 1; i < n; i++) { const p = a.clone().lerp(c, i / n); if (p.distanceTo(a) > S[lastK].r + .6 && p.distanceTo(c) > S[k].r + .6) path.cyl('#f7e6c6', .42, .3, .22, p.x + sin(i) * .3, -.5 + sin(i * .8) * .25, p.z + cos(i * 1.3) * .3, 6, { ry: i }); } } lastK = k; } world.add(path.mesh());
+  const path = new Builder(9); let lastK = null; for (const k of ['sleeper', 'fall', 'cortex', 'garden', 'time', 'wake']) { if (lastK) { const a = at[lastK], c = at[k], n = Math.round(a.distanceTo(c) / 1.9); for (let i = 1; i < n; i++) { const p = a.clone().lerp(c, i / n); if (p.distanceTo(a) > S[lastK].r + .6 && p.distanceTo(c) > S[k].r + .6) path.cyl('#f7e6c6', .42, .3, .22, p.x + sin(i) * .3, -.5 + sin(i * .8) * .25, p.z + cos(i * 1.3) * .3, 6, { ry: i }); } } lastK = k; } world.add(path.mesh());
 }
 // shared-tool synapses, drawn for the open dream
 const synapse = new THREE.Group(); world.add(synapse);
@@ -114,12 +114,12 @@ const snap = () => { cam.t.copy(goal.t); for (const q of ['yaw', 'pitch', 'd', '
 function look(k, o = {}) { const s = S[k]; goal.t.copy(at[k]).setY(s.y + (o.y || 0)); goal.yaw = o.yaw ?? s.yaw; goal.pitch = o.pitch ?? s.pitch; goal.d = s.d * (o.d || 1) * fit(); offset(); }
 function enter(k, keep) {
   if (!S[k]) return; if (k === 'sleeper' || k === 'fall') { leave(); return arrive(); }
-  arriving = false; document.body.classList.remove('intro'); store('ek-dreamed', 1); const was = open; open = k; hot = null; spin = 1; for (const q in S) if (q !== k) S[q].want = 0;
+  arriving = false; tend.i = -1; document.body.classList.remove('intro'); store('ek-dreamed', 1); const was = open; open = k; hot = null; spin = 1; for (const q in S) if (q !== k) S[q].want = 0;
   if (time.valueAsNumber < S[k].born) { time.value = 40; wind(); }
   document.body.classList.add('in'); document.body.classList.toggle('talk', k === 'wake'); document.body.classList.toggle('t', k === 'time'); $('panel').hidden = false; look(k); if (calm.matches) snap(); linkUp(k); draw(k);
   if (!keep) history.replaceState(null, '', '#' + (k === 'wake' ? 'talk' : k)); if (!was) $('close').focus({ preventScroll: true });
 }
-function leave() { if (!open) return; const k = open; open = null; for (const q in S) S[q].want = 0; document.body.classList.remove('in', 't', 'talk'); $('panel').hidden = true; linkUp(''); goal.t.copy(at[k]).multiplyScalar(.6); goal.yaw = 0; goal.pitch = .74; goal.d = tall ? 100 : 78; goal.ox = goal.oy = 0; if (calm.matches) snap(); history.replaceState(null, '', location.pathname); }
+function leave() { if (!open) return; tend.i = -1; const k = open; open = null; for (const q in S) S[q].want = 0; document.body.classList.remove('in', 't', 'talk'); $('panel').hidden = true; linkUp(''); goal.t.copy(at[k]).multiplyScalar(.6); goal.yaw = 0; goal.pitch = .74; goal.d = tall ? 100 : 78; goal.ox = goal.oy = 0; if (calm.matches) snap(); history.replaceState(null, '', location.pathname); }
 $('close').onclick = leave; addEventListener('keydown', e => { if (e.key === 'Escape') film >= 0 ? skip() : leave(); });
 const step = d => enter(stops[(stops.indexOf(open) + d + stops.length) % stops.length]); $('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
 
@@ -127,6 +127,10 @@ const talk = $('talk'), stash = talk.parentNode; // the real contact form, moved
 function draw(k) {
   const q = S[k].info, box = $('body'); stash.append(talk); box.scrollTop = 0;
   const go = ([href, t]) => `<a class="b" href="${href}">${esc(t)}</a>`;
+  if (k === 'garden') {
+    box.innerHTML = `<p class="kind">${esc(q.kind)}</p><h2>${esc(q.name)}</h2><p class="dream-line">${esc(q.line)}</p><div class="go"><button id="act" class="main">${esc(q.act)}</button></div><div class="plants">${GARDEN.map((p, i) => `<button data-i="${i}" aria-pressed="false" style="--c:${p.color}">${p.shot ? `<img src="${p.shot}" alt="" loading="lazy" width="960" height="600">` : ''}<b>${esc(p.name)}</b><span>${esc(p.kind)}</span><em>${esc(p.text)}</em><small><i></i>${esc(p.stage)}. Last watered ${esc(p.watered)}.</small></button>`).join('')}</div>`;
+    $('act').onclick = () => act(k); box.querySelectorAll('.plants button').forEach(b => b.onclick = () => plant(+b.dataset.i)); return;
+  }
   if (PLACES[k]) {
     box.innerHTML = `<p class="kind">${esc(q.kind)}</p><h2>${esc(q.name)}</h2><p class="dream-line">${esc(q.line)}</p>${q.html || ''}<div class="go">${q.act ? `<button id="act" class="main">${esc(q.act)}</button>` : ''}${q.links.map(go).join('')}</div>`;
     if (k === 'wake') { box.append(talk); S.wake.want = 1; } else $('act').onclick = () => act(k); return;
@@ -140,10 +144,16 @@ function draw(k) {
   box.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab(b.dataset.t); look(k, cams[b.dataset.t]); if (calm.matches) snap(); });
   box.querySelectorAll('.links button').forEach(b => b.onclick = () => enter(b.dataset.k)); tab('spark');
 }
-let ride = null;
+// walk up to one plant in the garden, or step back when it is picked again
+function plant(i) {
+  tend.i = tend.i === i ? -1 : i; document.querySelectorAll('.plants button').forEach((b, n) => b.setAttribute('aria-pressed', n === tend.i)); spin = tend.i < 0 ? 1 : 0;
+  if (tend.i < 0) look('garden'); else { document.querySelectorAll('.plants button')[i].scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); const [x, z] = GARDEN[i].at; look('garden', { d: .5, pitch: .3, yaw: Math.atan2(x, z) + (z < 0 ? PI * .62 : .5) }); goal.t.x += x * .8; goal.t.z += z * .8; } if (calm.matches) snap();
+}
+let ride = null, rained = 0;
 function act(k) {
   const s = S[k];
   if (k === 'cortex') { const all = Object.keys(DREAMS), o = all[Math.random() * all.length | 0]; if (calm.matches) return enter(o); s.want = 1; ride = { o, t: 0, p: pulses.find(p => p.k === o) }; return; }
+  if (k === 'garden') { if (tend.i >= 0) plant(tend.i); s.want = 1; clearTimeout(rained); rained = setTimeout(() => { s.want = 0; }, 7000); return; }
   if (k === 'time') { if (time._run) return; const a = 40; let i = a; time._run = setInterval(() => { i--; const v = i >= 0 ? i : -i - 1; time.value = v; wind(); if (i <= -41) { clearInterval(time._run); time._run = 0; } }, 55); return; }
 }
 
@@ -164,6 +174,7 @@ const TOUR = [
   { k: 'fizz', s: 6, a: { yaw: -.9, pitch: .1, d: .8 }, b: { yaw: .4, pitch: .42, d: .85 }, cap: 'FIZZ: a slow prototype became 16 motion modules and a store theme to match.' },
   { k: 'bbme', s: 6, a: { yaw: .9, pitch: .02, d: .7 }, b: { yaw: .1, pitch: .2, d: .8, y: 1 }, cap: 'Built By Me EZ: a trainer who sold by text now sells six packages online.' },
   { k: 'snooze', s: 6, a: { yaw: -.5, pitch: .12, d: .75 }, b: { yaw: .55, pitch: .3, d: .9 }, cap: 'Snooze Lane: an iPhone alarm that wakes you before your stop, even underground.' },
+  { k: 'garden', s: 6.5, a: { yaw: -.7, pitch: .2, d: .85 }, b: { yaw: .5, pitch: .4, d: .8 }, cap: 'The garden: what I’m still watering, before it’s ready to show.' },
   { k: 'time', s: 7, turn: 1, a: { yaw: .7, pitch: .3, d: 1.2 }, b: { yaw: 0, pitch: .04, d: .72, y: 1.4 }, cap: 'Every tower is a week of work.' },
   { k: 'wake', s: 6, act: 1, a: { yaw: -.35, pitch: .5, d: 1.35 }, b: { yaw: .3, pitch: .17, d: .8 }, cap: 'What have you been dreaming of building?' }
 ];
@@ -196,6 +207,8 @@ $('hire').onclick = () => enter('wake');
 $('plain').onclick = () => { try { localStorage.setItem('ek-view', 'simple'); } catch (e) {} location.reload(); };
 // "Start a project" opens the last scene, where the contact form is
 document.querySelector('[data-header]').addEventListener('click', e => { const a = e.target.closest('a'); if (!a || !root.classList.contains('dreaming') || !ready || e.metaKey || e.ctrlKey) return; if (a.classList.contains('header-cta')) { e.preventDefault(); if (film >= 0) { film = -1; document.body.classList.remove('film', 'tour'); $('film').hidden = true; } enter('wake'); } else if (a.classList.contains('brand')) { e.preventDefault(); if (film >= 0) skip(); else if (open) leave(); else if (!arriving) home(); } });
+// "Garden" in the site's own menus opens the garden here, without leaving the dream
+document.addEventListener('click', e => { const a = e.target.closest?.('a[href="/#garden"]'); if (!a || !root.classList.contains('dreaming') || !ready || e.metaKey || e.ctrlKey) return; e.preventDefault(); if (root.classList.contains('menu-open')) document.querySelector('[data-menu-btn]').click(); if (film >= 0) { film = -1; document.body.classList.remove('film', 'tour'); $('film').hidden = true; } enter('garden'); });
 $('fit').onclick = () => { home(goal.d < (tall ? 250 : 170 / min(1.4, camera.aspect) * 1.2)); if (calm.matches) snap(); };
 // if frames come slowly, trade resolution first, then contact shading and depth of field
 const slowly = { n: 0, sum: 0 }; let soft = 1;

@@ -1,7 +1,8 @@
 // Every scene model. Each function gets { b: Builder for still parts, g: group for moving parts }
 // and may return tick(t, act) where act runs 0 to 1 as the scene's action plays.
 import { THREE, Builder, LIT, LITE, rng, noise, weld, halo, dust, part, moving } from './kit.js';
-import { WEEKS, DREAMS } from './data.js';
+import { WEEKS, DREAMS, GARDEN } from './data.js';
+export const tend = { i: -1 }; // the plant a visitor picked, or -1 to go round them all
 const { sin, cos, PI, max, min, abs, hypot } = Math, TAU = PI * 2;
 const SKIN = '#8a5534', HAIR = '#1b181b', CAMEL = '#cf9a5e', BONE = '#f3eadb';
 
@@ -292,6 +293,55 @@ export const MODELS = {
     b.person(-0.7, 0, 2.3, { ry: PI, s: 0.62 }); b.person(0.3, 0, 2.4, { ry: PI, s: 0.62, c: '#ff7a5e' }); const ld = b; ld.box('#d9b98a', 0.08, 1.8, 0.08, 2.35, 0, 1.75, { rx: -0.25 }); ld.box('#d9b98a', 0.08, 1.8, 0.08, 2.75, 0, 1.75, { rx: -0.25 }); for (let i = 0; i < 5; i++) ld.box('#d9b98a', 0.4, 0.06, 0.06, 2.55, 0.25 + i * 0.32, 1.7 - i * 0.08);
     const st = [0, 1, 2, 3].map(i => part(g, q => q.ico('#fff1dd', 0.2, 0, 0, 0, 0))), sprig = [0, 1, 2].map(i => part(g, q => { q.limb('#4f7d4d', [0, 0, 0], [0, 0.9, 0], 0.04, 0.02); for (let k = 0; k < 6; k++) q.ico('#74b06c', 0.12, k % 2 ? 0.13 : -0.13, 0.15 + k * 0.13, 0, 0); })); halo(g, '#ffb36b', 5, 0, 2.6, 0, 0.3);
     return t => { st.forEach((m, i) => { const u = (t * 0.22 + i / 4) % 1; m.position.set(sin(u * 7 + i) * 0.3, 2.7 + u * 2, -0.1); m.scale.setScalar(sin(u * PI) + 0.01); }); sprig.forEach((m, i) => { const a = t * 0.4 + i * 2.1; m.position.set(cos(a) * 2, 3.9 + sin(t + i) * 0.3, sin(a) * 1.3); m.rotation.set(0.4, a, 0.8); }); };
+  },
+  // works in progress: four beds, and Elombe going round with the watering can
+  garden({ b, g }) {
+    b.island(4.9, '#6f9a55', '#6a4f3c', { n: 15 });
+    for (const { at: [x, z], color } of GARDEN) {
+      for (const s of [-1, 1]) { b.box('#9a6a44', 1.9, .34, .12, x, 0, z + s * .72); b.box('#9a6a44', .12, .34, 1.44, x + s * .9, 0, z); }
+      b.box('#3d281d', 1.72, .26, 1.36, x, 0, z, { j: .03 }); for (let i = 0; i < 9; i++) b.ico('#4a3022', b.rand(.05, .1), x + b.rand(-.75, .75), .27, z + b.rand(-.55, .55), 0);
+      const o = Math.sign(x), f = Math.sign(z); b.limb('#c79a68', [x + o * .74, .2, z + f * .5], [x + o * .74, .78, z + f * .5], .03, .03, 4); b.box(color, .42, .26, .05, x + o * .74, .66, z + f * .5, { ry: o * f * .5 });
+    }
+    // fence with a gate at the front, a rain barrel, pots and a lantern
+    for (let i = 0; i < 34; i++) { const a = i / 34 * TAU; if (abs(a - PI / 2) < .3) continue; b.box('#efe3cc', .13, .62, .07, cos(a) * 4.45, -.02, sin(a) * 4.45, { ry: -a + PI / 2 }); }
+    for (const y of [.18, .42]) { const pts = []; for (let i = 0; i <= 30; i++) { const a = PI / 2 + .3 + i / 30 * (TAU - .6); pts.push([cos(a) * 4.42, y, sin(a) * 4.42]); } b.tube('#efe3cc', pts, .035, 40, 5); }
+    b.cyl('#7d5a3c', .4, .36, .85, 0, 0, -3.3, 12); for (const y of [.18, .6]) b.ring('#3c4448', .405, .025, 0, y, -3.3, 12, { rx: PI / 2 }); b.cyl('#6fc3dc', .35, .35, .02, 0, .84, -3.3, 12, { m: 'gloss' });
+    for (const [x, z, r] of [[-.8, -3.4, .2], [.85, -3.2, .24], [.95, -3.65, .16]]) { b.cyl('#c8704a', r, r * .72, r * 1.7, x, 0, z, 10); b.ico('#7fb35a', r * .8, x, r * 1.9, z, 1, { j: .06, m: 'leaf' }); }
+    for (const [x, z, r] of [[-3.6, .1, .3], [3.7, -.2, .26], [3.4, .5, .18]]) b.rock(x, 0, z, r);
+    for (let i = 0; i < 26; i++) { const a = b.rand(0, TAU), r = b.rand(3.5, 4.2), x = cos(a) * r, z = sin(a) * r; if (z > 3.4 && abs(x) < 1.3) continue; b.limb('#5c8f49', [x, 0, z], [x, .3, z], .014, .012, 4); b.ico(['#ffd24a', '#ff8f7a', '#f6efff'][i % 3], .07, x, .33, z, 1, { s: [1, .6, 1] }); }
+    for (let i = 0; i < 4; i++) b.cyl('#d9cba8', .34, .36, .07, sin(i * 2) * .12, 0, 4.2 - i * .62, 9);
+    b.limb('#5a4236', [1.3, 0, 4.1], [1.3, 1.2, 4.1], .05, .04, 6); b.box('!#ffd98a', .2, .26, .2, 1.3, 1.2, 4.1); halo(g, '#ffd08a', 2.2, 1.3, 1.33, 4.1, .5);
+    const grow = [
+      q => { // a young pine under fresh snow
+        q.limb('#5a4236', [0, 0, 0], [0, .7, 0], .08, .06, 7); for (let i = 0; i < 4; i++) { const r = .72 - i * .155, y = .38 + i * .4; q.cone('#2f6e52', r, .68, 0, y, 0, 16, { j: .05, m: 'leaf' }); q.cone('#f7fbff', r * .72, .4, 0, y + .29, 0, 16, { j: .04 }); }
+        q.ico('#c6ff2e', .1, 0, 2.3, 0, 1); q.cyl('#f7fbff', .62, .7, .08, 0, 0, 0, 16, { j: .04 }); for (const s of [-1, 1]) q.box('#ff5a3c', .07, .95, .03, .56 + s * .07, 0, .3, { rz: s * .09, rx: -.12 }); },
+      q => { // a climber whose leaves are speech bubbles
+        for (const s of [-1, 1]) q.limb('#c79a68', [s * .34, 0, 0], [0, 1.75, 0], .035, .03, 5); const v = []; for (let i = 0; i <= 22; i++) { const u = i / 22; v.push([cos(u * 15) * .3 * (1 - u * .8), u * 1.75, sin(u * 15) * .3 * (1 - u * .8)]); } q.tube('#5c9a52', v, .035, 40, 5);
+        for (let i = 0; i < 9; i++) { const u = .12 + i / 9 * .85, a = u * 15, r = .44 * (1 - u * .55), x = cos(a) * r, z = sin(a) * r, c = ['#7a78ff', '#ffd24a', '#fff6e2'][i % 3]; q.box(c, .32, .21, .07, x, u * 1.75, z, { ry: -a + PI / 2 }); q.cone(c, .055, .12, x, u * 1.75 - .09, z, 4, { rx: PI }); } },
+      q => { // three stems, one for each colour of street
+        for (const [c, x, h, a] of [['#3fae5c', 0, 1.15, .1], ['#f2c12e', -.36, .85, -.35], ['#e2503f', .36, .72, .4]]) { q.tube('#6a9a4c', [[x * .4, 0, 0], [x * .8, h * .55, .03], [x, h, 0]], .035, 8, 5); for (let i = 0; i < 6; i++) { const w = i / 6 * TAU + a; q.ico(c, .17, x + cos(w) * .16, h + (i % 2) * .1, sin(w) * .16, 1, { s: [1, .4, 1], m: 'leaf' }); } q.ico(c, .13, x, h + .12, 0, 1, { m: 'leaf' }); } },
+      q => { // a seedling: two leaves on a bent stem
+        q.tube('#7fb35a', [[0, 0, 0], [.05, .22, 0], [0, .44, 0]], .032, 8, 5); for (const s of [-1, 1]) q.ico('#9bd06a', .19, s * .17, .5, 0, 1, { s: [1.1, .3, .65], rz: s * .5, m: 'leaf' }); q.ico('#ff8162', .07, 0, .54, 0, 1); }
+    ];
+    const plants = GARDEN.map(({ at: [x, z] }, i) => part(g, grow[i], x, .26, z, i + 3));
+    // the seedling sits under glass
+    const glass = new THREE.Mesh(new THREE.SphereGeometry(.52, 24, 12, 0, TAU, 0, PI / 2), new THREE.MeshStandardMaterial({ color: '#dff4ff', transparent: true, opacity: .2, roughness: .05, depthWrite: false })); glass.scale.y = 1.7; glass.position.set(GARDEN[3].at[0], .27, GARDEN[3].at[1]); g.add(glass); b.ico('#c79a68', .07, GARDEN[3].at[0], 1.18, GARDEN[3].at[1], 1);
+    const me = part(g, q => { q.person(0, 0, 0, { arm: .55, reach: .42, s: 1.1 }); }), can = part(g, q => { q.cyl('#e8623f', .15, .17, .27, 0, -.14, 0, 12); q.limb('#e8623f', [0, -.05, .13], [0, .16, .46], .035, .028, 6); q.cyl('#f7e6c6', .08, .04, .05, 0, .15, .46, 10, { rx: .9 }); q.ring('#e8623f', .13, .02, 0, .14, -.04, 12, { ry: PI / 2 }); });
+    const drop = (n, seed) => { const m = new THREE.InstancedMesh(new THREE.SphereGeometry(.028, 6, 5), new THREE.MeshBasicMaterial({ color: '#bfeaff', fog: false }), n); m.frustumCulled = false; g.add(m); return m; }, N = LITE ? 14 : 26, R = LITE ? 60 : 130, pour = drop(N), rain = drop(R), mt = new THREE.Matrix4(), r = rng(8), seeds = [...Array(R)].map(() => [r(), r(), r()]);
+    const cloud = part(g, q => { for (const [x, y, z, s] of [[0, 0, 0, 1], [-1.1, -.1, .2, .75], [1.1, -.05, -.1, .8], [.4, .25, .7, .7], [-.5, .2, -.7, .7], [1.9, -.2, .3, .5], [-1.9, -.2, -.1, .5]]) q.ico('#f3f1f4', s, x, y, z, 1, { j: .12, s: [1.15, .72, 1] }); }, 0, 5, 0);
+    const flies = [0, 1, 2].map(i => part(g, q => { for (const s of [-1, 1]) q.ico(['#ffd24a', '#ff9fb2', '#a9c8ff'][i], .09, s * .08, 0, 0, 1, { s: [1, .12, 1.2], rz: s * .4 }); }));
+    let from = 0, to = 0, w = 1, stay = 0; const wet = [1, 0, 0, 0], spot = i => { const [x, z] = GARDEN[i].at; return [x * .36, z * .36, Math.atan2(x, z)]; };
+    return (t, act, dt) => {
+      if (w >= 1) { stay += dt; const next = tend.i >= 0 ? tend.i : stay > 5 ? (to + 1) % GARDEN.length : to; if (next !== to) { from = to; to = next; w = 0; stay = 0; } } else w = min(1, w + dt / 1.5);
+      const A = spot(from), B = spot(to), u = step(0, 1, w), d = Math.atan2(sin(B[2] - A[2]), cos(B[2] - A[2])), a = A[2] + d * u, x = mix(A[0], B[0], u), z = mix(A[1], B[1], u), hop = w < 1 ? abs(sin(w * PI * 4)) * .07 : 0, tip = w < 1 ? 0 : step(.1, .9, stay) * (tend.i >= 0 ? 1 : 1 - step(4.3, 5, stay));
+      me.position.set(x, hop, z); me.rotation.y = a; can.position.set(x + sin(a) * .56, .62 + hop, z + cos(a) * .56); can.rotation.order = 'YXZ'; can.rotation.set(tip * .85, a, 0);
+      const [px, pz] = GARDEN[to].at, sx = x + sin(a) * 1.02, sz = z + cos(a) * 1.02;
+      for (let i = 0; i < N; i++) { const k = (t * 1.5 + i / N) % 1, s = tip > .6 ? 1 : 0; mt.makeScale(s, s * 1.6, s).setPosition(sx + (px - sx) * k * .75 + sin(i * 7) * .07, .4 + k * .14 - k * k * .26, sz + (pz - sz) * k * .75 + cos(i * 5) * .07); pour.setMatrixAt(i, mt); } pour.instanceMatrix.needsUpdate = true;
+      const fall = step(.35, .8, act); cloud.visible = act > .02; cloud.scale.setScalar(max(.01, step(0, .5, act))); cloud.position.y = 5 + sin(t * .7) * .1; rain.visible = fall > .02;
+      if (rain.visible) { for (let i = 0; i < R; i++) { const [p, q, v] = seeds[i], k = (t * (1.1 + v * .4) + v * 9) % 1; mt.makeScale(fall, fall * 3.4, fall).setPosition((p - .5) * 5.6, 4.6 - k * 4.4, (q - .5) * 4.6); rain.setMatrixAt(i, mt); } rain.instanceMatrix.needsUpdate = true; }
+      plants.forEach((m, i) => { wet[i] += ((i === to && tip > .6 ? 1 : 0) - wet[i]) * min(1, dt * 1.6); m.scale.setScalar(1 + wet[i] * .1 + fall * .16 + sin(t * 1.4 + i) * .012); m.rotation.z = sin(t * 1.1 + i * 1.7) * .035; });
+      flies.forEach((m, i) => { const q = t * (.5 + i * .13) + i * 2.1; m.position.set(cos(q) * (2.2 + i * .5), 1.5 + sin(q * 2.3) * .35 + i * .25, sin(q * 1.3) * 2.3); m.rotation.y = -q; m.scale.x = .55 + abs(sin(t * 11 + i)) * .6; });
+    };
   },
   winslow({ b, g }) {
     b.island(3.8, '#9bb58a', '#6b6f62'); const stall = (x, z, ry, c) => { const q = new Builder(3); q.box('#a87850', 1.7, 0.75, 0.8, 0, 0, 0); for (const s of [-1, 1]) q.box('#f3eadb', 0.08, 2, 0.08, s * 0.8, 0, 0.35); for (let i = 0; i < 6; i++) q.box(i % 2 ? '#fbf6ea' : c, 0.32, 0.08, 1.3, -0.8 + i * 0.32, 2, 0.12, { rx: 0.3 }); const f = ['#e4572e', '#ffc23d', '#7fae4a']; for (let i = 0; i < 12; i++) q.ico(f[(i / 4) | 0], 0.13, -0.62 + (i % 4) * 0.13 + (i / 4 | 0) * 0.45, 0.85 + (i % 2) * 0.09, i % 3 * 0.15 - 0.1, 0); b.put(q, x, 0, z, ry); };

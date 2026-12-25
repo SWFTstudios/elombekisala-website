@@ -57,6 +57,8 @@
     else { menu.classList.remove('is-open'); setTimeout(function () { if (!menu.classList.contains('is-open')) menu.hidden = true; }, 800); if (lenis) lenis.start(); }
   }
   if (menuBtn) menuBtn.addEventListener('click', function () { setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'); });
+  // links to a place on this same page leave the menu open otherwise
+  if (menu) menu.addEventListener('click', function (e) { var a = e.target.closest('a'); if (a && a.hash && a.pathname === location.pathname && !html.classList.contains('dreaming')) setMenu(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && html.classList.contains('menu-open')) { setMenu(false); menuBtn.focus(); } });
 
   /* ---------- copy email ---------- */
