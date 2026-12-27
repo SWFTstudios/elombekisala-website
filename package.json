@@ -6,8 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "node src/build/build.mjs",
-    "dev": "node src/build/build.mjs && python3 -m http.server 8080",
-    "branches": "node src/build/fetch-branches.mjs"
+    "dev": "node src/build/build.mjs && python3 -m http.server 8080"
   },
   "engines": {
     "node": ">=18"

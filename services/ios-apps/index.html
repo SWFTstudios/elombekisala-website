@@ -21,20 +21,21 @@
   <meta property="og:url" content="https://elombekisala.com/services/ios-apps/">
   <meta property="og:image" content="https://elombekisala.com/assets/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#121310" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#ebe5d8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a2225" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fbf1e4" media="(prefers-color-scheme: light)">
   <meta name="color-scheme" content="dark light">
   <link rel="icon" href="/assets/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="preload" href="/fonts/Satoshi-Variable.woff2" as="font" type="font/woff2" crossorigin>
   
-  <link rel="stylesheet" href="/assets/css/site.css?v=5bc67e67">
+  <link rel="stylesheet" href="/assets/css/site.css?v=e3693df6">
+  <link rel="stylesheet" href="/assets/css/dream.css?v=34252399">
   <script>
     (function(d){var h=d.documentElement;h.classList.add('js');
     var t;try{t=localStorage.getItem('ek-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';h.setAttribute('data-theme',t);
     if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('motion');
     var arr=false;try{arr=!!sessionStorage.getItem('ek-transition')}catch(e){}if(arr)h.classList.add('is-arriving');
-    if((location.pathname==='/'||location.pathname==='/index.html')&&!arr)h.classList.add('show-intro');
+    if(location.pathname==='/'||location.pathname==='/index.html'){var v;try{v=localStorage.getItem('ek-view')}catch(e){}if(!window.WebGL2RenderingContext)h.classList.add('no3d');else if(v!=='simple')h.classList.add('dreaming')}
     setTimeout(function(){if(!h.classList.contains('ready'))h.classList.remove('motion','is-arriving')},3500);})(document);
   </script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","name":"iOS apps","description":"Native iPhone apps built in SwiftUI, with the backend to support them. I take an app from idea to App Store review: background location, notifications, subscriptions, privacy and account deletion included.","provider":{"@type":"Person","name":"Elombe Kisala","url":"https://elombekisala.com"},"areaServed":"Worldwide"}</script>
@@ -43,7 +44,6 @@
 <!-- Google Tag Manager (noscript) -->
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TH3SRZTX" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
-
 <div class="curtain" data-curtain aria-hidden="true"><img src="/assets/brand/ek-logo-192.webp" alt="" width="104" height="96"></div>
 <div class="cursor" data-cursor-el aria-hidden="true"><span class="cursor-label" data-cursor-label></span></div>
 
@@ -53,7 +53,7 @@
     <img class="brand-logo" src="/assets/brand/ek-logo-96.webp" alt="" width="52" height="48" aria-hidden="true">
     <span class="brand-name"><span class="roll"><span>Elombe Kisala</span><span aria-hidden="true">Elombe Kisala</span></span></span>
   </a>
-  <nav class="nav" aria-label="Main"><a href="/work/" class="nav-link"><span class="roll"><span>Work</span><span aria-hidden="true">Work</span></span></a><a href="/garden/" class="nav-link"><span class="roll"><span>Garden</span><span aria-hidden="true">Garden</span></span></a><a href="/services/" class="nav-link is-active" aria-current="page"><span class="roll"><span>Services</span><span aria-hidden="true">Services</span></span></a><a href="/about/" class="nav-link"><span class="roll"><span>About</span><span aria-hidden="true">About</span></span></a><a href="/blog/" class="nav-link"><span class="roll"><span>Writing</span><span aria-hidden="true">Writing</span></span></a></nav>
+  <nav class="nav" aria-label="Main"><a href="/work/" class="nav-link"><span class="roll"><span>Work</span><span aria-hidden="true">Work</span></span></a><a href="/#garden" class="nav-link"><span class="roll"><span>Garden</span><span aria-hidden="true">Garden</span></span></a><a href="/services/" class="nav-link is-active" aria-current="page"><span class="roll"><span>Services</span><span aria-hidden="true">Services</span></span></a><a href="/about/" class="nav-link"><span class="roll"><span>About</span><span aria-hidden="true">About</span></span></a><a href="/blog/" class="nav-link"><span class="roll"><span>Writing</span><span aria-hidden="true">Writing</span></span></a></nav>
   <div class="header-end">
     <a href="/contact/" class="btn btn-sm btn-outline header-cta" data-magnetic><span class="roll"><span>Start a project</span><span aria-hidden="true">Start a project</span></span></a>
     <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme">
@@ -69,7 +69,7 @@
   <nav aria-label="Mobile">
     <a href="/" class="menu-link"><span class="mono">00</span>Home</a>
     <a href="/work/" class="menu-link"><span class="mono">01</span>Work</a>
-    <a href="/garden/" class="menu-link"><span class="mono">02</span>Garden</a>
+    <a href="/#garden" class="menu-link"><span class="mono">02</span>Garden</a>
     <a href="/services/" class="menu-link"><span class="mono">03</span>Services</a>
     <a href="/about/" class="menu-link"><span class="mono">04</span>About</a>
     <a href="/blog/" class="menu-link"><span class="mono">05</span>Writing</a>
@@ -79,6 +79,7 @@
     <div class="menu-social"><a href="https://www.linkedin.com/in/nsonsa-kisala/" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/elombekisala" target="_blank" rel="noopener">GitHub</a></div>
   </div>
 </div>
+
 <main id="main">
 
 <section class="page-hero svc-hero">
@@ -166,7 +167,7 @@
       <div>
         <p class="mono label">sitemap</p>
         <ul class="footer-links">
-          <li><a href="/work/">Work</a></li><li><a href="/garden/">Garden</a></li><li><a href="/services/">Services</a></li><li><a href="/about/">About &amp; résumé</a></li><li><a href="/blog/">Writing</a></li><li><a href="/contact/">Start a project</a></li>
+          <li><a href="/work/">Work</a></li><li><a href="/#garden">Garden</a></li><li><a href="/services/">Services</a></li><li><a href="/about/">About &amp; résumé</a></li><li><a href="/blog/">Writing</a></li><li><a href="/contact/">Start a project</a></li>
         </ul>
       </div>
       <div>
@@ -204,6 +205,6 @@
 <script src="/assets/vendor/ScrollTrigger.min.js" defer></script>
 <script src="/assets/vendor/SplitText.min.js" defer></script>
 <script src="/assets/vendor/lenis.min.js" defer></script>
-<script src="/assets/js/site.js?v=0476ad44" defer></script>
+<script src="/assets/js/site.js?v=eca4a723" defer></script>
 </body>
 </html>
