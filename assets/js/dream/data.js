@@ -11,8 +11,6 @@ export const WEEKS = {
 
 // The places that are not projects.
 export const PLACES = {
-  sleeper: { name: 'Where you came in', color: '#e0a35a' },
-  fall: { name: 'The way down', color: '#ff8162' },
   cortex: { name: 'The cortex', kind: 'Who’s dreaming', color: '#5fd6a8', act: 'Fire a thought', line: 'Every branch runs out to something I built.',
     html: '<p>I’m Elombe, a designer and developer in Jersey City. I lead web development for Core Home’s family of consumer brands, run SWFT Studios, and ship products of my own.</p><p>I can direct the look, write the code, wire up payments and automation, and shoot the video.</p><p class="small">The twigs on each branch are that project’s real git branches. Merged ones curl back in. Open ones end in a loose spark.</p>',
     links: [['/about/', 'About and résumé'], ['/services/', 'Services']] },

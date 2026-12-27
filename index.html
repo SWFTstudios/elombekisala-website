@@ -28,8 +28,8 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="preload" href="/fonts/Satoshi-Variable.woff2" as="font" type="font/woff2" crossorigin>
   
-  <link rel="stylesheet" href="/assets/css/site.css?v=f4dbd6a1">
-  <link rel="stylesheet" href="/assets/css/dream.css?v=34252399">
+  <link rel="stylesheet" href="/assets/css/site.css?v=bdc52736">
+  <link rel="stylesheet" href="/assets/css/dream.css?v=93da0175">
   <script>
     (function(d){var h=d.documentElement;h.classList.add('js');
     var t;try{t=localStorage.getItem('ek-theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';h.setAttribute('data-theme',t);
@@ -84,12 +84,14 @@
   <div class="dream-sky"></div>
   <canvas id="gl" aria-label="A 3D world of floating islands, one for each project. Use the buttons to open them."></canvas>
   <div id="labels" aria-hidden="true"></div>
+  <div id="fallin" aria-hidden="true"><div><picture><source media="(max-aspect-ratio: 1/1)" srcset="/assets/dream/asleep-tall.webp"><img src="/assets/dream/asleep-wide.webp" alt="" width="1280" height="720" fetchpriority="high"></picture><video id="fallfilm" muted playsinline preload="none" tabindex="-1"></video></div></div>
+  <button type="button" id="fallskip" hidden>Skip</button>
   <section id="intro" aria-label="Welcome">
     <div>
       <p class="who">Elombe Kisala, designer and developer in Jersey City</p>
       <h1>I design and build websites, stores and apps.</h1>
       <p class="lead">Every one of them started in here. Come in and walk through the dreams behind the work.</p>
-      <div class="go"><button type="button" id="enter" class="main">Falling asleep…</button><button type="button" id="straight">Skip to the work</button></div>
+      <div class="go"><button type="button" id="enter" class="main">Fall in</button><button type="button" id="straight">Skip to the work</button></div>
     </div>
   </section>
   <div id="hud">
@@ -122,9 +124,46 @@
     <p class="form-status" role="status" data-form-status>I reply within one business day. Or write to <a href="mailto:elombekisala@gmail.com">elombekisala@gmail.com</a>.</p>
   </form></div>
 </div>
+<script>(function () {
+var d = document, h = d.documentElement, b = d.body, $ = function (i) { return d.getElementById(i) }, HOLE = [0.0463,0.0468,0.0473,0.0479,0.0485,0.0491,0.0498,0.0505,0.0513,0.0521,0.053,0.0539,0.0549,0.056,0.0572,0.0584,0.0597,0.0612,0.0627,0.0644,0.0662,0.0682,0.0703,0.0727,0.0753,0.0782,0.0813,0.0848,0.0888,0.0932,0.0982,0.1039,0.1104,0.118,0.1269,0.1376,0.1504,0.1663,0.1863,0.2124,0.2479,0.2986,0.3775,0.5163,0.8259,2.1206,34.3704], FPS = 24, N = 111;
+var box = $('fallin'), v = $('fallfilm'), go = $('enter'), skip = $('straight'), calm = matchMedia('(prefers-reduced-motion: reduce)'), seen; try { seen = sessionStorage.getItem('ek-dreamed') } catch (e) {}
+if (!h.classList.contains('dreaming')) return;
+var A = window.__arrive = { state: 'asleep', world: null, ready: function (w) { A.world = w; if (A.state === 'wait') out() }, close: function () { done() } };
+if (seen || location.hash.length > 1) { A.state = 'done'; box.hidden = true; return }
+b.classList.add('intro', 'asleep');
+var up = innerHeight > innerWidth, src = '/assets/dream/fall-' + (up ? 'tall' : 'wide') + (v.canPlayType('video/mp4; codecs="avc1.640028"') ? '.mp4' : '.webm') + '?v=41e082c6', asked = 0;
+function fetchFilm() { if (asked) return; asked = 1; v.preload = 'auto'; v.src = src; v.load() }
+var c = navigator.connection || {}; if (!calm.matches && !c.saveData) fetchFilm();
+function done() { A.state = 'done'; b.classList.remove('asleep', 'falling'); box.hidden = true; box.style.cssText = ''; try { v.pause(); v.currentTime = 0 } catch (e) {} }
+function out() { A.state = 'out'; b.classList.remove('intro'); A.world.land(); box.classList.add('melt'); setTimeout(function () { box.classList.remove('melt'); done() }, 900) }
+function wait() { A.state = 'wait'; b.classList.add('falling'); if (A.world) out() }
+function enter() {
+if (A.state !== 'asleep') return; if (calm.matches) return wait(); fetchFilm(); A.state = 'fall'; b.classList.add('falling'); b.classList.remove('intro'); $('fallskip').hidden = false;
+var started = 0, t0 = performance.now(); var p = v.play(); if (p) p.catch(function () { if (A.state === 'fall') wait() });
+requestAnimationFrame(function tick(now) {
+if (A.state !== 'fall') return; var t = v.currentTime, n = HOLE.length, f = t * FPS - (N - n), left = v.duration - t;
+if (t > 0) { if (!started) { started = 1; box.classList.add('on') } } else if (now - t0 > 6000) return wait();
+var first = 0; while (HOLE[first] < .07) first++; var gap = (N - n + first) / FPS - t, r = A.world ? 1 : gap > 1.6 ? 1 : Math.max(.0, Math.min(1, gap / 1.6)); r = r < .08 ? (gap > .04 ? .08 : 0) : r;
+if (r === 0) { if (!v.paused) v.pause() } else { if (v.paused && started && !v.ended) v.play(); if (Math.abs(v.playbackRate - r) > .03) v.playbackRate = r }
+if (A.world && f >= first) {
+var i = Math.min(n - 1, f), a = HOLE[i | 0], z = HOLE[Math.min(n - 1, (i | 0) + 1)], q = a + (z - a) * (i % 1), H = Math.max(innerHeight, innerWidth * (up ? 16 / 9 : 9 / 16)), R = q * H, k = Math.min(1, (q - .07) / .12);
+if (!A.burst) { A.burst = 1; A.world.burst() }
+var m = 'radial-gradient(circle at 50% 50%, rgba(0,0,0,' + (1 - k).toFixed(3) + ') ' + (R * .55).toFixed(0) + 'px, #000 ' + (R * 1.15 + 2).toFixed(0) + 'px)'; box.style.webkitMaskImage = box.style.maskImage = m;
+if (v.ended || left < .03 || R * .55 > Math.hypot(innerWidth, innerHeight) / 2) { $('fallskip').hidden = true; A.world.landed(); return done() }
+}
+requestAnimationFrame(tick)
+})
+}
+go.onclick = enter; skip.onclick = $('fallskip').onclick = function () { $('fallskip').hidden = true; if (A.state === 'asleep' || A.state === 'fall') { try { v.pause() } catch (e) {} wait() } };
+var y = null, I = $('intro'); addEventListener('wheel', function (e) { if (A.state === 'asleep' && e.deltaY > 8) enter() }, { passive: true });
+I.addEventListener('touchstart', function (e) { y = e.touches[0].clientY }, { passive: true }); I.addEventListener('touchmove', function (e) { if (y !== null && y - e.touches[0].clientY > 40) { y = null; enter() } }, { passive: true });
+addEventListener('keydown', function (e) { if (A.state === 'asleep' && (e.key === 'ArrowDown' || e.key === 'PageDown')) enter(); if (A.state === 'fall' && e.key === 'Escape') $('fallskip').click() });
+})();
+</script>
+<script defer src="/assets/js/films.js?v=e6da0b34"></script>
 <script type="application/json" id="dream-data">{"built-by-me-ez":{"live":"https://builtbymeez.com","shot":"/assets/work/built-by-me-ez/cover-sm.webp"},"snooze-lane":{"live":"https://snoozelane.webflow.io","shot":"/assets/work/snooze-lane/cover-sm.webp"},"only-at-the-kiosk":{"live":"https://onlyatthekiosk.com","shot":"/assets/work/only-at-the-kiosk/cover-sm.webp"},"learn-lingala":{"live":"https://learn-lingala.elombe.workers.dev","shot":"/assets/work/learn-lingala/cover-sm.webp"},"finish-library":{"live":"","shot":"/assets/work/finish-library/cover-sm.webp"},"fizz":{"live":"https://fizz-final.elombe.workers.dev","shot":"/assets/work/fizz/cover-sm.webp"},"swft-studios":{"live":"https://www.swftstudios.com","shot":"/assets/work/swft-studios/cover-sm.webp"},"people-of-spice":{"live":"https://peopleofspice.com","shot":"/assets/work/people-of-spice/cover-sm.webp"},"roller-reels":{"live":"https://rollerreels.com","shot":"/assets/work/roller-reels/cover-sm.webp"},"winslow-pantry":{"live":"https://winslowpantry.shop","shot":"/assets/work/winslow-pantry/cover-sm.webp"},"alder-meadow":{"live":"","shot":"/assets/work/alder-meadow/cover-sm.webp"},"brooklyn-steel-co":{"live":"https://brooklynsteelco.com","shot":"/assets/work/brooklyn-steel-co/cover-sm.webp"},"manna-hydration":{"live":"https://mannahydration.com","shot":"/assets/work/manna-hydration/cover-sm.webp"},"tal-hydration":{"live":"https://talhydration.com","shot":"/assets/work/tal-hydration/cover-sm.webp"},"thyme-and-table":{"live":"https://shopthymeandtable.com","shot":"/assets/work/thyme-and-table/cover-sm.webp"},"core-home":{"live":"https://corehome.com","shot":"/assets/work/core-home/cover-sm.webp"},"core-home-reports":{"live":"","shot":"/assets/work/core-home-reports/cover-sm.webp"},"blurred-lines":{"live":"https://blurredlinesentertainment.com","shot":"/assets/work/blurred-lines/cover-sm.webp"},"alpha-ministries-international":{"live":"https://alphaministriesinternational.org","shot":"/assets/work/alpha-ministries-international/cover-sm.webp"}}</script>
 <script type="importmap">{"imports":{"three":"/assets/vendor/three/three.module.min.js","three/addons/":"/assets/vendor/three/addons/"}}</script>
-<script>if(document.documentElement.classList.contains('dreaming')){var m=document.createElement('script');m.type='module';m.src='/assets/js/dream/app.js?v=31141e31';m.onerror=function(){document.documentElement.classList.remove('dreaming');document.documentElement.classList.add('no3d')};document.head.appendChild(m)}</script>
+<script>if(document.documentElement.classList.contains('dreaming')){var m=document.createElement('script');m.type='module';m.src='/assets/js/dream/app.js?v=72ae700f';m.onerror=function(){document.documentElement.classList.remove('dreaming');document.documentElement.classList.add('no3d')};document.head.appendChild(m)}</script>
 <main id="main">
 
 <section class="hero">
@@ -412,42 +451,42 @@
   <a href="/services/#build" class="group-cell"><span>Build it <span class="svc-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></span><span class="mono">6 services</span></a><a href="/services/#connect" class="group-cell"><span>Connect it <span class="svc-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></span><span class="mono">2 services</span></a><a href="/services/#improve" class="group-cell"><span>Improve it <span class="svc-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></span><span class="mono">3 services</span></a><a href="/services/#partner" class="group-cell"><span>Join your team <span class="svc-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></span><span class="mono">alongside your team</span></a>
 </div>
     <div class="svc-grid"><a href="/services/marketing-sites/" class="svc-card" data-group="build" style="--i:0">
-  <div class="svc-art"><span class="world" data-world="marketing-sites"><img class="world-dusk" src="/assets/services/marketing-sites-dusk.webp?v=ee101549" alt="" width="1040" height="780" loading="lazy" decoding="async"><img class="world-dawn" src="/assets/services/marketing-sites-dawn.webp?v=ca616b9a" alt="" width="1040" height="780" loading="lazy" decoding="async"></span><span class="mono svc-fig">fig. 01 · the open window</span></div>
+  <div class="svc-art"><span class="shot" data-film><img src="/assets/films/marketing-sites.webp?v=83ad0595" alt="" width="1200" height="750" loading="lazy" decoding="async"></span></div>
   <div class="svc-body">
     <div class="svc-meta mono"><span>01</span><span>// build it</span></div>
     <h3 class="svc-title">Marketing &amp; brand sites <span class="svc-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></h3>
     <p>Webflow or hand-built on Cloudflare, whichever suits how you’ll run it.</p>
   </div>
 </a><a href="/services/shopify/" class="svc-card" data-group="build" style="--i:1">
-  <div class="svc-art"><span class="world" data-world="shopify"><img class="world-dusk" src="/assets/services/shopify-dusk.webp?v=c0832c99" alt="" width="1040" height="780" loading="lazy" decoding="async"><img class="world-dawn" src="/assets/services/shopify-dawn.webp?v=e421e8f9" alt="" width="1040" height="780" loading="lazy" decoding="async"></span><span class="mono svc-fig">fig. 02 · the night market</span></div>
+  <div class="svc-art"><span class="shot" data-film><img src="/assets/films/shopify.webp?v=4a32298b" alt="" width="1200" height="750" loading="lazy" decoding="async"><video muted playsinline preload="none" tabindex="-1" aria-hidden="true" data-mp4="/assets/films/shopify.mp4?v=c79e86b7" data-webm="/assets/films/shopify.webm?v=3767bdb8"></video></span></div>
   <div class="svc-body">
     <div class="svc-meta mono"><span>02</span><span>// build it</span></div>
     <h3 class="svc-title">Shopify stores <span class="svc-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></h3>
     <p>Themes, catalogs and launches for stores that need to sell, not just exist.</p>
   </div>
 </a><a href="/services/web-apps/" class="svc-card" data-group="build" style="--i:2">
-  <div class="svc-art"><span class="world" data-world="web-apps"><img class="world-dusk" src="/assets/services/web-apps-dusk.webp?v=16f4ca75" alt="" width="1040" height="780" loading="lazy" decoding="async"><img class="world-dawn" src="/assets/services/web-apps-dawn.webp?v=a99c0211" alt="" width="1040" height="780" loading="lazy" decoding="async"></span><span class="mono svc-fig">fig. 03 · three floors up</span></div>
+  <div class="svc-art"><span class="shot" data-film><img src="/assets/films/web-apps.webp?v=07547a13" alt="" width="1200" height="750" loading="lazy" decoding="async"></span></div>
   <div class="svc-body">
     <div class="svc-meta mono"><span>03</span><span>// build it</span></div>
     <h3 class="svc-title">Web apps <span class="svc-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></h3>
     <p>Accounts, data, payments and AI, from the first screen to production.</p>
   </div>
 </a><a href="/services/ios-apps/" class="svc-card" data-group="build" style="--i:3">
-  <div class="svc-art"><span class="world" data-world="ios-apps"><img class="world-dusk" src="/assets/services/ios-apps-dusk.webp?v=6d7e75fb" alt="" width="1040" height="780" loading="lazy" decoding="async"><img class="world-dawn" src="/assets/services/ios-apps-dawn.webp?v=be5b82e5" alt="" width="1040" height="780" loading="lazy" decoding="async"></span><span class="mono svc-fig">fig. 04 · the map walks out</span></div>
+  <div class="svc-art"><span class="shot" data-film><img src="/assets/films/ios-apps.webp?v=1e65b1d3" alt="" width="1200" height="750" loading="lazy" decoding="async"></span></div>
   <div class="svc-body">
     <div class="svc-meta mono"><span>04</span><span>// build it</span></div>
     <h3 class="svc-title">iOS apps <span class="svc-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></h3>
     <p>Native SwiftUI apps with location, subscriptions and a real backend.</p>
   </div>
 </a><a href="/services/portals-and-tools/" class="svc-card" data-group="build" style="--i:4">
-  <div class="svc-art"><span class="world" data-world="portals-and-tools"><img class="world-dusk" src="/assets/services/portals-and-tools-dusk.webp?v=ff9ed30b" alt="" width="1040" height="780" loading="lazy" decoding="async"><img class="world-dawn" src="/assets/services/portals-and-tools-dawn.webp?v=583cf7e0" alt="" width="1040" height="780" loading="lazy" decoding="async"></span><span class="mono svc-fig">fig. 05 · two rooms, one house</span></div>
+  <div class="svc-art"><span class="shot" data-film><img src="/assets/films/portals-and-tools.webp?v=a92cc199" alt="" width="1200" height="750" loading="lazy" decoding="async"></span></div>
   <div class="svc-body">
     <div class="svc-meta mono"><span>05</span><span>// build it</span></div>
     <h3 class="svc-title">Client portals &amp; internal tools <span class="svc-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></h3>
     <p>One product, two sides: what your clients see and what your team runs.</p>
   </div>
 </a><a href="/services/learning-platforms/" class="svc-card" data-group="build" style="--i:5">
-  <div class="svc-art"><span class="world" data-world="learning-platforms"><img class="world-dusk" src="/assets/services/learning-platforms-dusk.webp?v=68c6b156" alt="" width="1040" height="780" loading="lazy" decoding="async"><img class="world-dawn" src="/assets/services/learning-platforms-dawn.webp?v=40ce2860" alt="" width="1040" height="780" loading="lazy" decoding="async"></span><span class="mono svc-fig">fig. 06 · the reading tree</span></div>
+  <div class="svc-art"><span class="shot" data-film><img src="/assets/films/learning-platforms.webp?v=e7a415d2" alt="" width="1200" height="750" loading="lazy" decoding="async"></span></div>
   <div class="svc-body">
     <div class="svc-meta mono"><span>06</span><span>// build it</span></div>
     <h3 class="svc-title">Learning platforms <span class="svc-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></h3>

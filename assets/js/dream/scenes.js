@@ -4,68 +4,8 @@ import { THREE, Builder, LIT, LITE, rng, noise, weld, halo, dust, part, moving }
 import { WEEKS, DREAMS, GARDEN } from './data.js';
 export const tend = { i: -1 }; // the plant a visitor picked, or -1 to go round them all
 const { sin, cos, PI, max, min, abs, hypot } = Math, TAU = PI * 2;
-const SKIN = '#8a5534', HAIR = '#1b181b', CAMEL = '#cf9a5e', BONE = '#f3eadb';
 
 const mix = (a, b, k) => a + (b - a) * k, step = (a, b, x) => { x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
-// a table of [key, ...values] read as smooth curves
-const curve = rows => k => { let i = 1; while (i < rows.length - 1 && k > rows[i][0]) i++; const a = rows[i - 1], b = rows[i], z = rows[max(0, i - 2)], c = rows[min(rows.length - 1, i + 1)], w = b[0] - a[0], u = min(1, max(0, (k - a[0]) / w)), u2 = u * u, u3 = u2 * u; return a.slice(1).map((v, q) => { const e = b[q + 1], m0 = i > 1 ? (e - z[q + 1]) / (b[0] - z[0]) * w : e - v, m1 = i < rows.length - 1 ? (c[q + 1] - v) / (c[0] - a[0]) * w : e - v; return (2 * u3 - 3 * u2 + 1) * v + (u3 - 2 * u2 + u) * m0 + (3 * u2 - 2 * u3) * e + (u3 - u2) * m1; }); };
-// height, half width, depth to the face, depth to the back of the skull, from under the chin to the crown
-const SKULL = curve([[-1, -.84, 0, 0, 0], [-.9, -.93, .2, .5, .12], [-.8, -.985, .33, .76, .24], [-.7, -.9, .45, .855, .38], [-.58, -.73, .56, .85, .52], [-.46, -.54, .635, .87, .64], [-.34, -.36, .685, .88, .74], [-.18, -.14, .725, .875, .85], [0, .08, .755, .875, .93], [.18, .31, .775, .905, .98], [.38, .57, .765, .87, .98], [.58, .8, .67, .755, .86], [.78, .98, .47, .52, .6], [.92, 1.05, .2, .22, .25], [1, 1.065, 0, 0, 0]]);
-const G = (x, y, cx, cy, sx, sy) => Math.exp(-(((x - cx) / sx) ** 2) - ((y - cy) / sy) ** 2), G2 = (x, y, cx, cy, sx, sy) => G(abs(x), y, cx, cy, sx, sy);
-function relief(x, y) { // everything that makes it a face, as height off the skull
-  const t = min(1, max(0, (.17 - y) / .43)), smile = -.548 + x * x * .35;
-  let z = (.045 + .2 * t ** 1.4) * Math.exp(-((x / (.07 + .055 * t)) ** 2)) * step(-.37, -.27, y) * step(.34, .1, y);
-  z += .05 * G(x, y, 0, -.255, .085, .07) + .1 * G2(x, y, .125, -.292, .062, .055) - .05 * G2(x, y, .064, -.35, .03, .022);
-  z += -.105 * G2(x, y, .31, .07, .17, .12) + .1 * G2(x, y, .31, .02, .135, .085) - .016 * G2(x, y, .31, .115, .13, .016) + .04 * G2(x, y, .3, .215, .2, .055) - .012 * G(x, y, 0, .2, .06, .07);
-  z += .045 * G2(x, y, .47, -.14, .15, .12) - .035 * G2(x, y, .46, -.5, .13, .16) - .02 * G2(x, y, .24, -.38, .04, .1);
-  z += .05 * G(x, y, 0, -.47, .3, .13) + .055 * G(x, y, 0, -.492, .19, .042) + .02 * G2(x, y, .06, -.47, .05, .03) + .075 * G(x, y, 0, -.61, .165, .052) - .07 * G(x, y - smile - .548, 0, -.548, .22, .017) - .016 * G(x, y, 0, -.405, .024, .045) - .03 * G2(x, y, .245, -.555, .03, .035);
-  return z - .04 * G(x, y, 0, -.72, .2, .035) + .06 * G(x, y, 0, -.87, .17, .1);
-}
-function sculpt(d) {
-  const [y, X, F, B] = SKULL(Math.asin(max(-1, min(1, d.y))) / (PI / 2)), l = hypot(d.x, d.z) || 1, s = d.x / l, c = d.z / l, e = .9, x = X * Math.sign(s) * abs(s) ** e, f = step(.05, .55, c);
-  let z = (c > 0 ? F : B) * Math.sign(c) * abs(c) ** e; if (f) z += relief(x, y) * f * step(-.98, -.85, y);
-  return [x, y, z];
-}
-function faceAt(x, y, out = 0) { let a = -.7, b = .9; for (let i = 0; i < 22; i++) { const m = (a + b) / 2; SKULL(m)[0] < y ? a = m : b = m; } const [, X, F] = SKULL(a), s = min(1, (abs(x) / X)) ** (1 / .9), c = Math.sqrt(max(0, 1 - s * s)); return [x, y, F * c ** .9 + relief(x, y) * step(.05, .55, c) + out]; }
-
-function head(b, g) {
-  const geo = new THREE.IcosahedronGeometry(1, LITE ? 29 : 50), a = geo.attributes.position, d = new THREE.Vector3(), p = new Float32Array(a.count * 3), r = rng(9), face = new Builder(4);
-  const K = o => new THREE.Color(o), skin = K('#a56c48'), deep = K('#7a4a31'), warm = K('#bd7c53'), lip = K('#9a5a4d'), hairC = K('#0f0d0e'), c = K(0), q = {};
-  const paint = (x, y, z) => { // returns the colour in c, and whether this spot is hair
-    const n = noise(x * 5, y * 5, z * 5) , fine = noise(x * 38, y * 38, z * 38), phi = abs(Math.atan2(x, z)), front = step(.1, .5, z);
-    c.copy(skin).lerp(warm, max(0, n * .9 + .1)); c.lerp(warm, .7 * front * (G(x, y, 0, -.22, .16, .2) + G2(x, y, .42, -.15, .2, .14))); c.lerp(deep, front * min(1, .55 * G2(x, y, .31, .1, .17, .07) + .7 * G2(x, y, .064, -.352, .034, .022) + .5 * G2(x, y, .3, -.05, .16, .035)));
-    c.lerp(lip, front * .85 * step(.27, .2, abs(x)) * step(-.685, -.655, y) * step(-.435, -.465, y - abs(abs(x) - .05) * -.12)); c.lerp(deep, front * .8 * G(x, y - x * x * .35, 0, -.548, .23, .014));
-    const brow = .225 + .05 * step(.1, .4, abs(x)) - .09 * step(.42, .6, abs(x)), browK = front * step(.1, .15, abs(x)) * step(.6, .5, abs(x)) * step(.046, .014, abs(y - brow) + max(0, abs(x) - .35) * .06); c.lerp(hairC, min(1, browK * (.85 + fine * .7)));
-    const beard = z > .3 ? max(step(.27, .15, abs(x)) * step(-.68, -.73, y) * step(-1.02, -.97, y), step(.055, .02, abs(y + .425 - abs(x) * -.1)) * step(.02, .05, abs(x)) * step(.29, .2, abs(x)), step(.05, .02, abs(abs(x) - .262 - (y + .5) * .06)) * step(-.42, -.46, y) * step(-.86, -.76, y) * .6) : 0; c.lerp(hairC, min(.93, max(0, beard * (.8 + fine * .45))));
-    const line = phi < .75 ? .615 - .02 * cos(x * 9) : phi < 1.12 ? mix(.6, .42, step(.75, 1.12, phi)) : phi < 1.4 ? mix(.42, -.08, step(1.12, 1.25, phi)) : phi < 1.62 ? mix(-.08, .2, step(1.4, 1.62, phi)) : mix(.2, -.52, step(1.62, 2, phi)), h = step(-.03, .035, y - line + fine * .05); c.lerp(hairC, h); return h;
-  };
-  for (let i = 0; i < a.count; i++) { d.fromBufferAttribute(a, i); d.z += .42; d.normalize(); const o = sculpt(d); p.set(o, i * 3); }
-  const hr = new Float32Array(a.count), col = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2], h = hr[i] = paint(x, y, z); col.set([c.r, c.g, c.b], i * 3); const k = 1 + h * (.028 + noise(x * 30, y * 30, z * 30) * .012); p[i * 3] *= k; p[i * 3 + 1] = y > 0 ? y * k : y; p[i * 3 + 2] *= k; }
-  const n = weld(p);
-  // the crown breaks into plates that each move as one piece
-  const seeds = Array.from({ length: 17 }, (_, i) => { const u = 1 - (i + .5) / 17 * .62, w = i * 2.4, e = Math.sqrt(1 - u * u); return { c: [cos(w) * e * .8, u * .98, sin(w) * e * .95], k: .55 + r() * .8, w: r() * 6, b: new Builder(i) }; });
-  for (let i = 0; i < a.count; i += 3) {
-    const m = [0, 1, 2].map(k => (p[i * 3 + k] + p[i * 3 + 3 + k] + p[i * 3 + 6 + k]) / 3), v = [0, 1, 2].map(k => { const j = (i + k) * 3; return { p: [p[j], p[j + 1], p[j + 2]], n: [n[j], n[j + 1], n[j + 2]], c: { r: col[j], g: col[j + 1], b: col[j + 2] }, m: hr[i] > .5 ? 'hair' : 'skin' }; });
-    if (m[1] > .56) { const w = m.map((e, k) => e + noise(m[0] * 6, m[1] * 6, m[2] * 6, k) * .16), s = seeds.reduce((x, e) => hypot(e.c[0] - w[0], e.c[1] - w[1], e.c[2] - w[2]) < hypot(x.c[0] - w[0], x.c[1] - w[1], x.c[2] - w[2]) ? e : x); s.b.raw(v, 'skin'); s.b.raw(v.map(e => ({ p: [e.p[0] * .93, e.p[1] * .95, e.p[2] * .93], n: e.n.map(o => -o), c: { r: .42, g: .13, b: .09 } })), 'gloss'); }
-    else { face.raw(v, 'skin'); if (m[1] > .1) face.raw(v.map(e => ({ p: [e.p[0] * .9, e.p[1], e.p[2] * .86 - .02], n: e.n.map(o => -o), c: { r: .42, g: .13, b: .09 } })), 'gloss'); }
-  }
-  for (const s of [-1, 1]) { // lashes and ears
-    face.tube('#0c0909', Array.from({ length: 9 }, (_, i) => { const u = i / 4 - 1; return faceAt(s * (.31 + u * .135), -.052 + u * u * .035, .006); }), .0085, 14, 5, { m: 'hair' });
-    for (let i = 0; i < 9; i++) { const u = i / 4 - 1, o = faceAt(s * (.31 + u * .13), -.052 + u * u * .035, .004); face.limb('#0c0909', o, [o[0] + s * u * .022, o[1] - .03, o[2] + .034], .005, .001, 3, { m: 'hair' }); }
-    const E = (u, v, o = 0) => [s * (.745 + o * .6 + max(0, -u) * .085), .02 + v * .19, -.09 + u * .115]; face.ico('#8f5a3a', .2, s * .765, .01, -.07, 1, { s: [.26, .98, .56], ry: s * -.42, m: 'skin' });
-    face.tube('#a56c48', [E(.75, -.15, .03), E(.9, .5, .03), E(.45, 1.02, .05), E(-.35, 1.08, .07), E(-.9, .6, .08), E(-.9, -.05, .07), E(-.45, -.65, .05), E(.05, -1.05, .035), E(.5, -.9, .02)], .026, 20, 7, { m: 'skin' }); face.ico('#a56c48', .05, s * .795, -.185, -.04, 1, { s: [.6, 1.1, .9], m: 'skin' }); face.tube('#8f5a3a', [E(.3, .55, .045), E(-.35, .62, .06), E(-.55, .1, .06), E(-.2, -.4, .05)], .022, 10, 6, { m: 'skin' });
-  }
-  // neck, shoulders and a V-neck sweater
-  const BUST = curve([[-2.75, 1.6, .7, .66], [-2.2, 1.6, .7, .68], [-1.95, 1.5, .64, .66], [-1.76, 1.28, .56, .62], [-1.6, .95, .47, .56], [-1.46, .64, .4, .5], [-1.3, .47, .37, .47], [-1.05, .43, .38, .47], [-.7, .44, .42, .5]]);
-  const cut = u => -1.4 - .05 * abs(sin(u)) - .66 * max(0, 1 - abs(u) / .62) ** 1.05, body = (u, y, o) => { const [X, F, B] = BUST(y), z = cos(u); return [(X + o) * sin(u), y, (z > 0 ? F : B) * Math.sign(z) * abs(z) ** .85 + z * o - .1 - (y > -1.4 ? 0 : 0)]; };
-  const sheet = (c, m, top, bot, o, R) => { const U = LITE ? 60 : 110, v = [], P = (i, j) => { const u = i / U * TAU - PI, t = top(u), y = mix(t, bot, j / R); return body(u, y, o + (m === 'cloth' ? noise(u * 4, y * 5, 2) * .05 + sin(u * 3 + y * 7) * .012 : 0)); }; for (let i = 0; i < U; i++) for (let j = 0; j < R; j++) { const A = P(i, j), B = P(i + 1, j), C = P(i, j + 1), D = P(i + 1, j + 1); v.push(...A, ...C, ...B, ...B, ...C, ...D); } const e = new THREE.BufferGeometry(); e.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); face.add(e, c, 0, 0, 0, { m, tint: 0 }); };
-  sheet('#a06845', 'skin', () => -.68, -2.2, 0, 34); sheet(CAMEL, 'cloth', cut, -2.75, .055, 34);
-  for (const o of [0, .035]) face.tube('#b8924c', Array.from({ length: 65 }, (_, i) => { const u = i / 64 * TAU - PI; return body(u, cut(u) - o, .06); }), .026, 90, 7, { m: 'cloth' });
-  const H = new THREE.Group(); H.add(face.mesh()); g.add(H);
-  for (const s of seeds) if (s.b.lit.p.length) { s.g = s.b.mesh(); s.g.matrixAutoUpdate = false; H.add(s.g); moving(s.g); }
-  const A = new THREE.Matrix4(), B = new THREE.Matrix4();
-  return { H, open(o, t) { for (const h of seeds) if (h.g) { const e = min(1, max(0, o * 1.5 - (1 - h.c[1]) * .5)), m = e * h.k * 1.05; h.g.matrix.makeRotationY(-e * (.35 + h.k * .45)).multiply(A.makeTranslation(h.c[0] * (1 + m * 1.7), h.c[1] + m * 1.35 + sin(t + h.w) * .05 * e, h.c[2] * (1 + m * 1.7))).multiply(B.makeRotationZ(e * sin(t * .6 + h.w) * .25)).multiply(A.makeTranslation(-h.c[0], -h.c[1], -h.c[2])); } } };
-}
 
 // a brain grown as a bonsai canopy, returned as a Builder so it can be reused at any size
 function brainTree(tips) {
@@ -86,33 +26,6 @@ function brainTree(tips) {
 }
 
 export const MODELS = {
-  sleeper({ b, g }) {
-    for (const [x, y, z, s] of [[0, -0.6, 0.7, 1.9], [-2.9, -0.4, 0.2, 1.4], [3, -0.5, 0.3, 1.35], [0.3, -0.8, -2, 1.9], [-1.6, -1.1, 2.1, 1.05], [1.9, -1.1, 2, 1.1]]) b.cloud(x, y, z, s, ['#f6e9dc', '#eadfd6', '#ffd9c2'][abs(x * 7 | 0) % 3]);
-    const h = head(b, g); h.H.scale.setScalar(2.1);
-    const tree = new THREE.Group(); tree.add(brainTree().mesh()); tree.scale.setScalar(0.17); g.add(tree);
-    const light = halo(g, '#ffb27a', 5, 0, 6.6, 0, 0.5), moon = part(g, q => { q.ico('!#fff1d6', 0.55, 0, 0, 0, 1); }, 3.6, 7, -2);
-    halo(moon, '#ffe2b0', 3, 0, 0, 0, 0.5); const motes = dust(g, 60, '#ffe6c4', 0.18, r => [(r() - 0.5) * 9, 1 + r() * 8, (r() - 0.5) * 6]);
-    return (t, a) => { const y = 4.3 + sin(t * 0.8) * 0.12; h.H.position.y = y; h.H.rotation.set(0.1, sin(t * 0.3) * 0.12, 0.05); h.open(a, t); tree.position.set(0, y + 0.45 + a * 0.45, 0); tree.scale.setScalar(0.11 + a * 0.25); tree.rotation.y = t * 0.3; light.position.y = y + 2.1; light.material.opacity = 0.25 + a * 0.65 + sin(t * 1.6) * 0.06; light.scale.setScalar(4 + a * 4); moon.position.x = 3.7 + cos(t * 0.15) * 0.7; moon.position.y = 7.2 + sin(t * 0.2) * 0.4; motes.rotation.y = t * 0.04; };
-  },
-  fall({ b, g }) {
-    const cols = ['#23595a', '#2f7670', '#4f9b86', '#c9705f', '#ff8162', '#ffa06b', '#ffc27a', '#ffdf9e'], rings = [];
-    for (let i = 0; i < 11; i++) { const R = 4.3 - i * 0.12; rings.push(part(g, q => { q.ring(cols[min(7, i * 0.75 | 0)], R, 0.2, 0, 0, 0, 7, { rx: PI / 2 }); for (let k = 0; k < 7; k++) if ((k + i) % 3 === 0) q.ico('!' + cols[min(7, 3 + (i / 3 | 0))], 0.16, cos(k / 7 * TAU) * R, 0, sin(k / 7 * TAU) * R, 0); }, 0, 13 - i * 1.55, 0, i + 1)); }
-    for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, p = []; for (let k = 0; k < 7; k++) p.push([cos(a + sin(k * 1.7 + i) * 0.22) * (4.7 - k * 0.2), 13.6 - k * 2.8, sin(a + sin(k * 1.7 + i) * 0.22) * (4.7 - k * 0.2)]); b.tube('#1f4c4e', p, 0.09, 22, 4); }
-    b.island(3.1, '#ffcf8a', '#c9705f'); const base = new THREE.Group(); base.position.y = -4.6;
-    const me = part(g, q => q.person(0, -0.6, 0, { s: 1.25, arm: 2.1, wide: 0.35 }));
-    const props = [
-      q => { q.box('#e9573f', 1.5, 0.08, 0.42, 0, 0, 0); for (const x of [-0.5, 0.5]) for (const z of [-0.18, 0.18]) q.cyl('#f7f0df', 0.09, 0.09, 0.08, x, -0.12, z, 7, { rx: PI / 2 }); },
-      q => { for (const z of [-0.14, 0.14]) { q.box('#4fb0d6', 2, 0.05, 0.17, 0, 0, z); q.box('#4fb0d6', 0.3, 0.05, 0.17, 1.08, 0.02, z, { rz: 0.6 }); q.box('#20323a', 0.36, 0.14, 0.15, -0.1, 0.05, z); } },
-      q => { q.box('#22343a', 0.95, 0.6, 0.42, 0, 0, 0); q.cyl('#0f1a1d', 0.24, 0.26, 0.34, 0, 0.3, 0.2, 9, { rx: PI / 2 }); q.cyl('!#ffcf8a', 0.15, 0.15, 0.04, 0, 0.3, 0.52, 9, { rx: PI / 2 }); q.box('#e9573f', 0.2, 0.1, 0.2, 0.3, 0.6, 0); },
-      q => { q.ring('#17211f', 0.62, 0.09, 0, 0, 0, 14); for (let k = 0; k < 7; k++) q.box('#d9e0d6', 0.025, 1.16, 0.025, sin(k / 7 * PI) * 0.58, -cos(k / 7 * PI) * 0.58, 0, { rz: k / 7 * PI }); },
-      q => { q.box('#17211f', 0.55, 1.05, 0.08, 0, 0, 0); q.box('!#7fe3c0', 0.47, 0.9, 0.02, 0, 0.07, 0.045); }
-    ].map((f, i) => part(g, f, 0, 0, 0, 30 + i));
-    const lightG = halo(g, '#ffd08a', 9, 0, -2.2, 0, 0.75);
-    let yoff = 0;
-    return (t, a, dt) => { yoff = (yoff + dt * (0.5 + a * 5)) % 1.55; rings.forEach((r, i) => { r.position.y = 13 - i * 1.55 + yoff; r.rotation.y = t * (i % 2 ? 0.16 : -0.13) + i * 0.4; const s = i === 0 ? 1 - yoff / 1.55 : 1; r.scale.setScalar(max(0.01, s)); });
-      me.position.set(sin(t * 0.7) * 0.4, 6.4 + sin(t) * 0.4, 0); me.rotation.set(t * 0.33, t * 0.4, sin(t * 0.5) * 0.7);
-      props.forEach((p, i) => { const an = i / 5 * TAU + t * 0.14; p.position.set(cos(an) * 2.35, 11.4 - ((i * 2.35 + 14 - (t * (0.35 + a) % 11)) % 11.5) + 0.6, sin(an) * 2.35); p.rotation.set(t * 0.4 + i, t * 0.3 + i, 0.4); }); lightG.material.opacity = 0.6 + sin(t * 2) * 0.1; };
-  },
   cortex({ b, g }) {
     b.island(7.2, '#3f8a6c', '#2f5452', { n: 17 }); b.put(brainTree(Object.values(DREAMS).map(d => d.color)), 0, 0.1, 0, 0, 1.25);
     for (let i = 0; i < 16; i++) { const a = b.rand(0, TAU), r = b.rand(4.2, 6.5); i % 3 ? b.cone(['#5fb488', '#4ea27c'][i % 2], 0.18, b.rand(0.4, 0.8), cos(a) * r, 0, sin(a) * r, 4) : b.rock(cos(a) * r, 0, sin(a) * r, b.rand(0.3, 0.6)); }

@@ -262,13 +262,12 @@ const moreCard = m => `<a href="${m.url}" target="_blank" rel="noopener" class="
 </a>`;
 
 const groupLabel = id => groups.find(g => g.id === id).label;
-// a service's small 3D world: a still for each sky, brought to life by service-live.js
-const world3d = (sv, { lead = false, alt = '' } = {}) => `<span class="world" data-world="${sv.slug}"${lead ? ' data-lead' : ''}>${['dusk', 'dawn'].map(m => `<img class="world-${m}" src="/assets/services/${sv.slug}-${m}.webp?v=${ver(`assets/services/${sv.slug}-${m}.webp`)}" alt="${esc(alt)}" width="1040" height="780" loading="lazy" decoding="async">`).join('')}</span>`;
+// a service's film shot: the still is its last, impossible frame; films.js plays the shot when it comes into view
+const film = (name, { lead = false, alt = '', w = 1200, h = 750 } = {}) => { const f = x => `/assets/films/${name}${x}?v=${ver(`assets/films/${name}${x}`)}`; return `<span class="shot" data-film><img src="${f('.webp')}" alt="${esc(alt)}" width="${w}" height="${h}" ${lead ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">${existsSync(join(ROOT, `assets/films/${name}.mp4`)) ? `<video muted playsinline preload="none" tabindex="-1" aria-hidden="true" data-mp4="${f('.mp4')}" data-webm="${f('.webm')}"></video>` : ''}</span>`; };
+const films = () => `<script defer src="/assets/js/films.js?v=${ver('assets/js/films.js')}"></script>`;
 const importMap = '<script type="importmap">{"imports":{"three":"/assets/vendor/three/three.module.min.js","three/addons/":"/assets/vendor/three/addons/"}}</script>';
-const liveWorlds = `${importMap}
-<script>addEventListener('load',function(){var c=navigator.connection;if(!window.WebGL2RenderingContext||!('noModule' in HTMLScriptElement.prototype)||matchMedia('(prefers-reduced-motion: reduce)').matches||(c&&c.saveData))return;var m=document.createElement('script');m.type='module';m.src='/assets/js/dream/service-live.js?v=${ver('assets/js/dream/service-live.js')}';document.head.appendChild(m)})</script>`;
 const svcCard = (sv, i) => `<a href="/services/${sv.slug}/" class="svc-card" data-group="${sv.group}" style="--i:${i}">
-  <div class="svc-art">${world3d(sv)}<span class="mono svc-fig">fig. ${String(i + 1).padStart(2, '0')} · ${esc(sv.fig)}</span>${sv.isNew ? '<span class="mono svc-new">new</span>' : ''}</div>
+  <div class="svc-art">${film(sv.slug)}${sv.isNew ? '<span class="mono svc-new">new</span>' : ''}</div>
   <div class="svc-body">
     <div class="svc-meta mono"><span>${String(i + 1).padStart(2, '0')}</span><span>// ${esc(groupLabel(sv.group).toLowerCase())}</span></div>
     <h3 class="svc-title">${esc(sv.title)} <span class="svc-arrow">${arrowRight}</span></h3>
@@ -357,6 +356,7 @@ function servicesTeaser() {
 // ---------- home ----------
 // The 3D world on the homepage. The rest of the page is the simple version: it shows
 // without JavaScript or WebGL, and when a visitor asks for it.
+const arrive = () => { const hole = JSON.parse(readFileSync(join(ROOT, 'src/worlds/hole.json'), 'utf8')); return readFileSync(join(ROOT, 'src/build/arrive.js'), 'utf8').replace(/^\s*\/\/.*\n/gm, '').replace(/\n\s*/g, '\n').replace('__HOLE__', JSON.stringify(hole.hole)).replace('__FRAMES__', hole.frames).replace('__VER__', ver('assets/dream/fall-wide.mp4')); };
 function dreamWorld() {
   const live = Object.fromEntries(projects.map(p => [p.slug, { live: p.live?.url || '', shot: small(p) }]));
   const field = (name, label, attrs = '') => `<label class="field"><span>${label}</span><input name="${name}" ${attrs}></label>`;
@@ -365,12 +365,14 @@ function dreamWorld() {
   <div class="dream-sky"></div>
   <canvas id="gl" aria-label="A 3D world of floating islands, one for each project. Use the buttons to open them."></canvas>
   <div id="labels" aria-hidden="true"></div>
+  <div id="fallin" aria-hidden="true"><div><picture><source media="(max-aspect-ratio: 1/1)" srcset="/assets/dream/asleep-tall.webp"><img src="/assets/dream/asleep-wide.webp" alt="" width="1280" height="720" fetchpriority="high"></picture><video id="fallfilm" muted playsinline preload="none" tabindex="-1"></video></div></div>
+  <button type="button" id="fallskip" hidden>Skip</button>
   <section id="intro" aria-label="Welcome">
     <div>
       <p class="who">Elombe Kisala, designer and developer in Jersey City</p>
       <h1>I design and build websites, stores and apps.</h1>
       <p class="lead">Every one of them started in here. Come in and walk through the dreams behind the work.</p>
-      <div class="go"><button type="button" id="enter" class="main">Falling asleep…</button><button type="button" id="straight">Skip to the work</button></div>
+      <div class="go"><button type="button" id="enter" class="main">Fall in</button><button type="button" id="straight">Skip to the work</button></div>
     </div>
   </section>
   <div id="hud">
@@ -403,6 +405,8 @@ function dreamWorld() {
     <p class="form-status" role="status" data-form-status>I reply within one business day. Or write to <a href="mailto:${site.email}">${site.email}</a>.</p>
   </form></div>
 </div>
+<script>${arrive()}</script>
+${films()}
 <script type="application/json" id="dream-data">${JSON.stringify(live).replace(/</g, '\\u003c')}</script>
 ${importMap}
 <script>if(document.documentElement.classList.contains('dreaming')){var m=document.createElement('script');m.type='module';m.src='/assets/js/dream/app.js?v=${ver('assets/js/dream/app.js')}';m.onerror=function(){document.documentElement.classList.remove('dreaming');document.documentElement.classList.add('no3d')};document.head.appendChild(m)}</script>`;
@@ -868,13 +872,13 @@ function contact(path = '/contact/') {
 // ---------- services ----------
 function servicesIndex() {
   const body = `
-<section class="page-hero">
-  <div class="wrap two-col hero-two">
-    <div>
-      <p class="eyebrow" data-hero-in>services</p>
+<section class="fold" data-fold>
+  <div class="fold-pin">
+    ${film('city', { lead: true, w: 1280, h: 720, alt: 'A Paris street that lifts at the far end, folds up into the sky and hangs over itself, with people still walking on it.' })}
+    <div class="wrap fold-text">
       <h1 class="display" data-split-hero>Four ways I help. <em class="em">Twelve things I build.</em></h1>
+      <p class="lead" data-hero-in>Build it from scratch, connect the tools you already use, improve what’s live, or join your team for a while. Every service links to the projects that prove it.</p>
     </div>
-    <p class="lead" data-hero-in>Build it from scratch, connect the tools you already use, improve what’s live, or join your team for a while. Every service links to the projects that prove it.</p>
   </div>
 </section>
 <section class="section-sm">
@@ -893,7 +897,7 @@ function servicesIndex() {
   </div>
 </section>
 ${toolkitSection()}
-${liveWorlds}`;
+${films()}`;
   return page({ title: 'Services · Elombe Kisala', description: 'Websites, Shopify stores, web and iOS apps, portals, payments, automation, Payload CMS, migrations and performance by Elombe Kisala, each backed by real projects.', path: '/services/', body, bodyClass: 'is-services' });
 }
 
@@ -910,7 +914,7 @@ function serviceDetail(sv, i) {
       <p class="lead svc-intro" data-hero-in>${esc(sv.intro)}</p>
       <div class="hero-actions" data-hero-in><a href="/contact/" class="btn btn-lg" data-magnetic>${roll('Start a project')} ${arrowRight}</a></div>
     </div>
-    <figure class="svc-hero-art" data-hero-in>${world3d(sv, { lead: true, alt: sv.world })}<figcaption class="mono">fig. ${String(i + 1).padStart(2, '0')} · ${esc(sv.fig)}</figcaption></figure>
+        <figure class="svc-hero-art" data-hero-in>${film(sv.slug, { lead: true, alt: sv.world })}<figcaption class="mono">${esc(sv.fig)}</figcaption></figure>
   </div>
 </section>
 <div class="wrap cs-content">
@@ -943,10 +947,10 @@ function serviceDetail(sv, i) {
   <a href="/services/${next.slug}/" class="next-link next-svc" data-cursor="Next">
     <span class="mono">Next service</span>
     <span class="next-title">${esc(next.title)}</span>
-    <span class="next-art">${world3d(next)}</span>
+    <span class="next-art">${film(next.slug)}</span>
   </a>
 </nav>
-${liveWorlds}`;
+${films()}`;
   return page({ title: `${sv.title} · Services · Elombe Kisala`, description: `${sv.short} ${sv.intro}`.slice(0, 158), path: `/services/${sv.slug}/`, body, bodyClass: 'is-service',
     jsonld: [{ '@context': 'https://schema.org', '@type': 'Service', name: sv.title, description: sv.intro, provider: { '@type': 'Person', name: site.name, url: site.url }, areaServed: 'Worldwide' }] });
 }

@@ -1,9 +1,0 @@
-<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Service icon studio</title>
-<style>body{margin:0;background:#0a2225}canvas{display:block}</style>
-<script type="importmap">{"imports":{"three":"/assets/vendor/three/three.module.min.js","three/addons/":"/assets/vendor/three/addons/"}}</script>
-<script type="module">
-import { Stage } from '/assets/js/dream/service-stage.js'; import { WORLDS } from '/assets/js/dream/services.js';
-const s = new Stage({ keep: true }); document.body.append(s.canvas);
-window.shoot = (slug, mood, w, h) => { s.R.setSize(w, h, false); s.mood(mood); s.open(slug, null); s.draw(0); return [s.canvas.toDataURL('image/png'), s.now.frame]; };
-window.ready = Object.keys(WORLDS);
-</script>
