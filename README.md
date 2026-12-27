@@ -10,7 +10,7 @@ Portfolio and résumé site for Elombe Kisala. Plain static HTML, generated from
 | Build-log commit highlights | `src/build/data/commits.json` |
 | Toolkit, experience, testimonials, process, contact links | `src/build/data/site.mjs` |
 | Services (12 services in 4 groups, incl. Payload CMS) | `src/build/data/services.mjs` |
-| Line-art illustrations and animated work previews (SVG) | `src/build/data/art.mjs` |
+| Animated work previews (SVG) | `src/build/data/art.mjs` |
 | Service detail pages, blog posts, privacy, terms | `src/content/pages/*.html` (blog list: `content/posts.json`) |
 | Styles | `assets/css/site.css` |
 | Interactions and motion | `assets/js/site.js` |
@@ -19,6 +19,9 @@ Portfolio and résumé site for Elombe Kisala. Plain static HTML, generated from
 | Dream models, one function per dream | `assets/js/dream/scenes.js` (built with the helpers in `kit.js`) |
 | Dream journey, camera, clicks and timeline | `assets/js/dream/app.js` |
 | Dream sky, clouds and camera effects | `assets/js/dream/lens.js` |
+| Service film shots: one per service, plus the folding street at the top of the services page | scenes in `src/worlds/scenes.py`, light and materials in `src/worlds/studio.py`. Render with `python src/worlds/render.py <scene> <folder> 31 1280 640 10` (Blender's `bpy`), then `src/worlds/encode.sh <folder> <scene>` writes `assets/films/`. Playback is `assets/js/films.js`; names and descriptions are `fig` and `world` in `services.mjs` |
+| The way in: asleep, the eye opens, down the shaft, out into the live world | film in `assets/dream/fall-*`, timing and the opening onto the 3D world in `src/build/arrive.js`, the shaft in `src/worlds/tunnel.py`, joined by `src/worlds/opening/encode.sh` |
+| Elombe's figure in the 3D world | `assets/js/dream/figure.js` (sculpted from the About photo), posed by `person()` in `kit.js` |
 | Dream styles, and the dream look on the other pages | `assets/css/dream.css` |
 | Pictures of the dreams (`<dream>-dusk.webp`, `<dream>-dawn.webp`) | `assets/dream/` |
 | Project images | `assets/work/<slug>/` (`cover.webp`, `cover-sm.webp`, gallery shots) |

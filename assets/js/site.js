@@ -197,7 +197,7 @@
     });
   }
 
-  /* ---------- videos: play only in view ---------- */
+  /* ---------- videos: play only in view (the opening and the service films run themselves) ---------- */
   if ('IntersectionObserver' in window) {
     var vio = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
@@ -206,7 +206,7 @@
         else v.pause();
       });
     }, { threshold: .2 });
-    $$('video').forEach(function (v) { vio.observe(v); });
+    $$('video').forEach(function (v) { if (v.id !== 'fallfilm' && !v.closest('[data-film]')) vio.observe(v); });
   }
 
   /* ---------- custom cursor + index preview + magnetic ---------- */
@@ -290,12 +290,12 @@
 
   function heroIn() {
     var tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-    var heroLines = $$('[data-split-hero]');
+    var css = function (el) { return !el.closest('.svc-hero-text') }, heroLines = $$('[data-split-hero]').filter(css); // service pages rise in CSS
     heroLines.forEach(function (el, i) {
       var lines = splitLines(el);
       tl.from(lines, { yPercent: 115, rotate: 2, duration: 1.3, stagger: .08 }, i * .09);
     });
-    tl.to($$('[data-hero-in]'), { opacity: 1, y: 0, duration: 1.1, stagger: .07 }, .25);
+    tl.to($$('[data-hero-in]').filter(css), { opacity: 1, y: 0, duration: 1.1, stagger: .07 }, .25);
     return tl;
   }
 

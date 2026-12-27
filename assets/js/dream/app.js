@@ -36,7 +36,7 @@ new MutationObserver(() => { const light = root.dataset.theme === 'light'; if (l
 
 // ---- where every island sits. On tall screens the journey runs top to bottom.
 const at = {}, put = (k, x, z) => { at[k] = tall ? new THREE.Vector3(z, 0, x) : new THREE.Vector3(x, 0, z); };
-put('sleeper', -76, 8); put('fall', -56, -3); put('cortex', 0, 0); put('garden', 19, 0); put('time', 57, -3); put('wake', 77, 8);
+put('cortex', 0, 0); put('garden', 19, 0); put('time', 57, -3); put('wake', 77, 8);
 const ring = (keys, rx, rz, a0, a1, side) => keys.forEach((k, i) => { const a = lerp(a0, a1, keys.length > 1 ? i / (keys.length - 1) : .5) * PI / 180; put(k, -cos(a) * rx, side * sin(a) * rz); });
 ring(['snooze', 'swft', 'lingala', 'spice'], 33, 23, 24, 156, -1);
 ring(['bbme', 'roller', 'kiosk', 'blurred', 'fizz', 'finish'], 35, 27, 16, 164, 1);
@@ -44,15 +44,15 @@ ring(['bklyn', 'manna', 'tal', 'thyme', 'corehome'], 46, 41, 38, 142, -1);
 ring(['alpha', 'winslow', 'alder', 'reports'], 44, 43, 46, 134, 1);
 
 // ---- grow every scene
-const VIEW = { sleeper: [4.4, 21, .22, .06], fall: [5, 33, .5, .72], cortex: [5.2, 33, .4, .34], garden: [1.1, 21, .5, .42], time: [7, 36, .3, .16], wake: [2.6, 24, .35, .3] };
+const VIEW = { cortex: [5.2, 33, .4, .34], garden: [1.1, 21, .5, .42], time: [7, 36, .3, .16], wake: [2.6, 24, .35, .3] };
 const GRASS = { garden: [4.6, '#6fa257', .15, .7], cortex: [7, '#4f9a5c', .3], lingala: [5.2, '#5c9a45', .26], alder: [3.7, '#5b9455', .24], manna: [3.7, '#7a9a4a', .24], winslow: [3.7, '#6f9450', .22], alpha: [3.7, '#7d9e5c', .22], wake: [5.8, '#c79a55', .34, .3], snooze: [5.2, '#4f8f7a', .22] };
 const HIGH = { swft: 3.1, bbme: 3.3, finish: 2.9, fizz: 3.2, spice: 2.5, blurred: 3.7, kiosk: 2.8, snooze: 2.6 };
-const S = {}, keys = ['cortex', 'garden', ...Object.keys(DREAMS), 'time', 'wake', 'sleeper', 'fall'], stops = keys.slice(0, -2); // stops: what Previous and Next walk through
+const S = {}, keys = ['cortex', 'garden', ...Object.keys(DREAMS), 'time', 'wake'], stops = keys; // stops: what Previous and Next walk through
 const labels = $('labels');
 function grow(k, i) {
   const info = PLACES[k] || DREAMS[k], root = new THREE.Group(), g = new THREE.Group(), b = new Builder(i + 1), tick = MODELS[k]({ b, g });
   const m = b.mesh(); g.add(m); if (GRASS[k]) grass(g, m, ...GRASS[k]); root.add(g); root.position.copy(at[k]); world.add(root);
-  const el = document.createElement('span'); el.textContent = info.name; if (PLACES[k]) el.className = 'j'; if (k === 'fall' || k === 'sleeper') el.className = 'faint'; labels.append(el);
+  const el = document.createElement('span'); el.textContent = info.name; if (PLACES[k]) el.className = 'j'; labels.append(el);
   const [y, d, yaw, pitch] = VIEW[k] || [HIGH[k] || (info.size ? 2.3 : 1.7), info.size ? 24 : 17, .45, .24];
   S[k] = { k, info, root, tick, el, y, d, yaw, pitch, r: k === 'cortex' ? 8.5 : k === 'time' ? 7 : PLACES[k] ? 5.5 : info.size ? 5.4 : 3.9, act: 0, want: 0, up: 1, born: info.from ? monthOf(info.from) : -1 };
 }
@@ -75,7 +75,7 @@ function neurons() {
     const s = halo(world, DREAMS[k].color, 2.6, 0, 0, 0, .95); pulses.push({ k, s, curve, o: r(), v: .07 + r() * .05 });
   }
   // stepping path along the journey
-  const path = new Builder(9); let lastK = null; for (const k of ['sleeper', 'fall', 'cortex', 'garden', 'time', 'wake']) { if (lastK) { const a = at[lastK], c = at[k], n = Math.round(a.distanceTo(c) / 1.9); for (let i = 1; i < n; i++) { const p = a.clone().lerp(c, i / n); if (p.distanceTo(a) > S[lastK].r + .6 && p.distanceTo(c) > S[k].r + .6) path.cyl('#f7e6c6', .42, .3, .22, p.x + sin(i) * .3, -.5 + sin(i * .8) * .25, p.z + cos(i * 1.3) * .3, 6, { ry: i }); } } lastK = k; } world.add(path.mesh());
+  const path = new Builder(9); let lastK = null; for (const k of ['cortex', 'garden', 'time', 'wake']) { if (lastK) { const a = at[lastK], c = at[k], n = Math.round(a.distanceTo(c) / 1.9); for (let i = 1; i < n; i++) { const p = a.clone().lerp(c, i / n); if (p.distanceTo(a) > S[lastK].r + .6 && p.distanceTo(c) > S[k].r + .6) path.cyl('#f7e6c6', .42, .3, .22, p.x + sin(i) * .3, -.5 + sin(i * .8) * .25, p.z + cos(i * 1.3) * .3, 6, { ry: i }); } } lastK = k; } world.add(path.mesh());
 }
 // shared-tool synapses, drawn for the open dream
 const synapse = new THREE.Group(); world.add(synapse);
@@ -85,7 +85,7 @@ function linkUp(k) { synapse.clear(); if (!DREAMS[k]) return; for (const o in DR
 const cam = { t: new THREE.Vector3(), yaw: 0, pitch: .8, d: 95, ox: 0, oy: 0 }, goal = { t: new THREE.Vector3(), yaw: 0, pitch: .8, d: 95, ox: 0, oy: 0 };
 let open = null, reel = null, arriving = false, film = -1, filmT = 0, W = 1, H = 1, spin = 0;
 function home(all) { goal.t.set(0, 0, all ? 0 : tall ? 10 : 5); goal.yaw = 0; goal.pitch = all ? .95 : .74; goal.d = tall ? (all ? 330 : 118) : (all ? max(150, 318 / camera.aspect) : max(90, 154 / camera.aspect)); goal.ox = goal.oy = 0; }
-function resize() { W = innerWidth; H = innerHeight; lens.size(W, H, min(devicePixelRatio || 1, LITE ? 1.5 : 1.75)); camera.aspect = W / H; camera.updateProjectionMatrix(); if (arriving) idle(); else if (open && film < 0) offset(); }
+function resize() { W = innerWidth; H = innerHeight; lens.size(W, H, min(devicePixelRatio || 1, LITE ? 1.5 : 1.75)); camera.aspect = W / H; camera.updateProjectionMatrix(); if (open && film < 0) offset(); }
 function offset() { goal.ox = phone() ? 0 : 212 / W; goal.oy = phone() ? .27 : 0; }
 const fit = () => phone() ? max(1.95, .95 / camera.aspect) : max(1, 1.05 / ((W - 424) / H));
 addEventListener('resize', resize);
@@ -103,7 +103,7 @@ canvas.addEventListener('pointermove', e => {
 const lift = e => { const was = touch.has(e.pointerId); touch.delete(e.pointerId); pinch = 0; if (e.type === 'pointerup' && was && moved < 7 && film < 0 && !open && !arriving) { const k = pick(e); if (k) enter(k); } };
 canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
 const zoom = f => { goal.d = open ? min(S[open].d * 2.6, max(S[open].d * .3, goal.d * f)) : min(330, max(26, goal.d * f)); };
-canvas.addEventListener('wheel', e => { e.preventDefault(); if (arriving) { if (e.deltaY > 12) wakeUp(); return; } if (film < 0) zoom(Math.exp(max(-60, min(60, e.deltaY)) * .0022)); }, { passive: false });
+canvas.addEventListener('wheel', e => { e.preventDefault(); if (film < 0 && !arriving) zoom(Math.exp(max(-60, min(60, e.deltaY)) * .0022)); }, { passive: false });
 const ray = new THREE.Raycaster(), ball = new THREE.Sphere(), hit = new THREE.Vector3();
 function pick(e) { ray.setFromCamera({ x: e.clientX / W * 2 - 1, y: 1 - e.clientY / H * 2 }, camera); let best = null, bd = 1e9; for (const k of keys) { if (S[k].up < .5) continue; ball.center.copy(at[k]).setY(S[k].y); ball.radius = S[k].r; if (ray.ray.intersectSphere(ball, hit)) { const d = hit.distanceTo(camera.position); if (d < bd) { bd = d; best = k; } } } return best; }
 let hot = null; function hover(e) { if (open || film >= 0 || arriving) return; hot = pick(e); canvas.style.cursor = hot ? 'pointer' : ''; }
@@ -113,8 +113,8 @@ const blink = fn => { if (calm.matches) return fn(); $('lids').classList.add('sh
 const snap = () => { cam.t.copy(goal.t); for (const q of ['yaw', 'pitch', 'd', 'ox', 'oy']) cam[q] = goal[q]; lens.fresh = true; };
 function look(k, o = {}) { const s = S[k]; goal.t.copy(at[k]).setY(s.y + (o.y || 0)); goal.yaw = o.yaw ?? s.yaw; goal.pitch = o.pitch ?? s.pitch; goal.d = s.d * (o.d || 1) * fit(); offset(); }
 function enter(k, keep) {
-  if (!S[k]) return; if (k === 'sleeper' || k === 'fall') { leave(); return arrive(); }
-  arriving = false; tend.i = -1; document.body.classList.remove('intro'); store('ek-dreamed', 1); const was = open; open = k; hot = null; spin = 1; for (const q in S) if (q !== k) S[q].want = 0;
+  if (!S[k]) return;
+  if (arriving) self.__arrive.close(); arriving = false; tend.i = -1; document.body.classList.remove('intro'); store('ek-dreamed', 1); const was = open; open = k; hot = null; spin = 1; for (const q in S) if (q !== k) S[q].want = 0;
   if (time.valueAsNumber < S[k].born) { time.value = 40; wind(); }
   document.body.classList.add('in'); document.body.classList.toggle('talk', k === 'wake'); document.body.classList.toggle('t', k === 'time'); $('panel').hidden = false; look(k); if (calm.matches) snap(); linkUp(k); draw(k);
   if (!keep) history.replaceState(null, '', '#' + (k === 'wake' ? 'talk' : k)); if (!was) $('close').focus({ preventScroll: true });
@@ -163,11 +163,6 @@ function wind() { const v = time.valueAsNumber, m = v + 7, y = 2023 + (m / 12 | 
 time.oninput = wind;
 
 // ---- camera moves: the way in, and the guided tour
-const IN = [
-  { k: 'sleeper', s: 4.4, h: 0, act: 1, a: {}, b: { yaw: 0, pitch: 1.15, d: .3, y: 2.6 } },
-  { k: 'fall', s: 4.2, h: 0, act: .5, a: { yaw: .2, pitch: 1.44, d: .28, y: 5.6 }, b: { yaw: 1.5, pitch: 1.4, d: .2, y: -4.5 } },
-  { k: 'cortex', s: 4, h: 0, a: { yaw: -.7, pitch: .1, d: .7 }, b: { yaw: 0, pitch: .5, d: 1.7 } }
-];
 const TOUR = [
   { k: 'cortex', s: 6, a: { yaw: -.9, pitch: .12, d: .75 }, b: { yaw: .35, pitch: .62, d: 2.3 }, cap: 'Every branch leads to something I designed and built.' },
   { k: 'kiosk', s: 6.5, a: { yaw: .9, pitch: .5, d: 1.7 }, b: { yaw: .15, pitch: .16, d: .72 }, cap: 'Only at the Kiosk: a magazine, radio, shop and member accounts, shipped in 14 days.' },
@@ -179,30 +174,22 @@ const TOUR = [
   { k: 'wake', s: 6, act: 1, a: { yaw: -.35, pitch: .5, d: 1.35 }, b: { yaw: .3, pitch: .17, d: .8 }, cap: 'What have you been dreaming of building?' }
 ];
 function beat(i) {
-  if (i < 0) return; if (i >= reel.length) return reel === IN ? land() : stop('wake');
-  const go = () => { film = i; filmT = 0; const f = reel[i]; for (const q in S) S[q].want = 0; if (f.act) { S[f.k].want = f.act; if (f.k !== 'sleeper') S[f.k].act = 0; } $('cap').textContent = f.cap || ''; shot(calm.matches ? 1 : 0); snap(); };
+  if (i < 0) return; if (i >= reel.length) return stop('wake');
+  const go = () => { film = i; filmT = 0; const f = reel[i]; for (const q in S) S[q].want = 0; if (f.act) { S[f.k].want = f.act; S[f.k].act = 0; } $('cap').textContent = f.cap || ''; shot(calm.matches ? 1 : 0); snap(); };
   const same = film >= 0 && reel[film].k === reel[i].k && i === film + 1; same ? go() : blink(go);
 }
-function shot(u) { const f = reel[film], s = S[f.k], e = ease(u), m = q => lerp(f.a[q] ?? (q === 'd' ? 1 : 0), f.b[q] ?? (q === 'd' ? 1 : 0), e); goal.t.copy(at[f.k]).setY(s.y + m('y')); goal.yaw = m('yaw'); goal.pitch = m('pitch'); goal.d = s.d * m('d') * (f.k === 'fall' ? 1 : max(1, 1 / camera.aspect)); goal.ox = lerp(f.a.ox || 0, 0, e); goal.oy = lerp(f.a.oy ?? (f.k === 'fall' ? 0 : .06), f.k === 'fall' || reel === IN ? 0 : .06, e); if (f.turn) { time.value = Math.round(40 - 40 * sin(u * PI)); wind(); } }
+function shot(u) { const f = reel[film], s = S[f.k], e = ease(u), m = q => lerp(f.a[q] ?? (q === 'd' ? 1 : 0), f.b[q] ?? (q === 'd' ? 1 : 0), e); goal.t.copy(at[f.k]).setY(s.y + m('y')); goal.yaw = m('yaw'); goal.pitch = m('pitch'); goal.d = s.d * m('d') * max(1, 1 / camera.aspect); goal.ox = lerp(f.a.ox || 0, 0, e); goal.oy = lerp(f.a.oy ?? .06, .06, e); if (f.turn) { time.value = Math.round(40 - 40 * sin(u * PI)); wind(); } }
 function stop(k) { blink(() => { film = -1; for (const q in S) S[q].want = 0; time.value = 40; document.body.classList.remove('film'); $('film').hidden = true; wind(); if (k) enter(k); else home(); snap(); if (!k) $('play').focus(); }); }
 const roll = r => { reel = r; $('film').hidden = false; document.body.classList.toggle('tour', r === TOUR); document.body.classList.add('film'); };
 $('play').onclick = () => { roll(TOUR); beat(0); $('fnext').focus(); };
 $('fnext').onclick = () => beat(film + 1); $('fprev').onclick = () => beat(max(0, film - 1));
-const skip = () => reel === IN ? blink(() => { land(); snap(); }) : stop(); $('fstop').onclick = skip;
+const skip = () => stop(); $('fstop').onclick = skip;
 
-// ---- arrival: asleep above the clouds, until you ask to come in
-function idle() { const s = S.sleeper, up = innerHeight > innerWidth; goal.t.copy(at.sleeper).setY(s.y + (up ? .3 : 0)); goal.yaw = .24; goal.pitch = .05; goal.d = s.d * (up ? 1.25 : 1.02); goal.ox = up ? 0 : -.17; goal.oy = up ? .2 : .02; }
-function arrive() { arriving = true; document.body.classList.add('intro'); for (const q in S) S[q].want = 0; idle(); snap(); }
-function wakeUp() {
-  if (!arriving || film >= 0 || !ready) return; if (calm.matches) { land(); return snap(); }
-  arriving = false; const s = S.sleeper; IN[0].a = { yaw: cam.yaw, pitch: cam.pitch, d: cam.d / (s.d * max(1, 1 / camera.aspect)), y: cam.t.y - s.y, ox: cam.ox, oy: cam.oy };
-  document.body.classList.remove('intro'); roll(IN); film = 0; filmT = 0; S.sleeper.want = 1; $('fstop').focus({ preventScroll: true });
-}
+// ---- arrival: the opening film (src/build/arrive.js) falls out of its shaft into this world, and the camera keeps going
+let ready = false, rush = -1;
 function land() { arriving = false; film = -1; reel = null; store('ek-dreamed', 1); for (const q in S) S[q].want = 0; document.body.classList.remove('film', 'tour', 'intro'); $('film').hidden = true; time.value = 40; home(); wind(); $('play').focus({ preventScroll: true }); }
-$('enter').onclick = wakeUp; $('straight').onclick = () => { if (ready) blink(() => { land(); snap(); }); };
-let ready = false, swipe = null;
-$('intro').addEventListener('touchstart', e => { swipe = e.touches[0].clientY; }, { passive: true }); $('intro').addEventListener('touchmove', e => { if (swipe !== null && swipe - e.touches[0].clientY > 60) { swipe = null; wakeUp(); } }, { passive: true });
-$('intro').addEventListener('wheel', e => { if (e.deltaY > 12) wakeUp(); }, { passive: true });
+function burst() { arriving = false; document.body.classList.add('film'); home(); snap(); rush = 0; dive(0); lens.fresh = true; }
+function dive(u) { const e = 1 - (1 - u) ** 3.4; cam.t.copy(goal.t).multiplyScalar(e); cam.d = goal.d * lerp(4.6, 1, e); cam.yaw = lerp(1.9, 0, e); cam.pitch = lerp(1.32, goal.pitch, e); camera.fov = lerp(86, 32, 1 - (1 - u) ** 2.2); camera.roll = lerp(-1.1, 0, e); camera.updateProjectionMatrix(); if (u >= 1) { rush = -1; camera.fov = 32; camera.roll = 0; camera.updateProjectionMatrix(); document.body.classList.remove('film'); store('ek-dreamed', 1); $('play').focus({ preventScroll: true }); } }
 $('hire').onclick = () => enter('wake');
 $('plain').onclick = () => { try { localStorage.setItem('ek-view', 'simple'); } catch (e) {} location.reload(); };
 // "Start a project" opens the last scene, where the contact form is
@@ -217,32 +204,34 @@ function pace(ms) { if (self.__scene?.lock || document.hidden || ms > .4) return
 // ---- frame loop
 const P = new THREE.Vector3(), clock = new THREE.Clock(); let T = 0, wait = 0, beatN = 0; renderer.shadowMap.autoUpdate = false;
 function frame() {
+  if (arriving) { clock.getDelta(); return; } // the film is playing in front; leave the machine to it
   // the journey runs at a true 24 frames a second, like film; roaming runs as fast as the screen
   const slow = calm.matches, movie = film >= 0 && !slow; wait += clock.getDelta(); if (movie && wait < 1 / 24 - .003) return; pace(wait);
   const dt = movie ? min(3, max(1, Math.round(wait * 24))) / 24 : min(.05, wait); wait = 0; T += slow ? 0 : dt; setTime(T);
   if (film >= 0) { filmT += dt; const f = reel[film]; if (!slow) shot(min(1, filmT / f.s)); if (!slow && filmT > f.s + (f.h ?? 1.4)) { const n = film + 1; filmT = -1e6; beat(n); } }
   if (ride) { ride.t += dt / 2.1; ride.p.curve.getPointAt(min(1, ease(min(1, ride.t))), P); goal.t.copy(P).setY(1); goal.d = lerp(goal.d, 26, .06); goal.pitch = .5; ride.p.s.scale.setScalar(6); if (ride.t >= 1) { const o = ride.o; ride.p.s.scale.setScalar(2.6); ride = null; S.cortex.want = 0; enter(o); } else if (open !== 'cortex') ride = null; }
+  if (rush >= 0) dive(min(1, rush += dt / 2.7));
   if (open && spin && !ride && !slow && !touch.size) goal.yaw += dt * .05;
-  const k = film >= 0 ? 1 : 1 - Math.exp(-dt * 4.2); cam.t.lerp(goal.t, k); for (const q of ['yaw', 'pitch', 'd', 'ox', 'oy']) cam[q] = lerp(cam[q], goal[q], k);
-  const hand = slow || !(open || arriving || film >= 0) ? 0 : film >= 0 ? .007 : .0035, yaw = cam.yaw + hand * (sin(T * 1.3) + .5 * sin(T * 2.9 + 1)), pitch = cam.pitch + hand * (sin(T * 1.1 + 2) + .5 * sin(T * 3.3));
-  camera.position.set(cam.t.x + cam.d * sin(yaw) * cos(pitch), cam.t.y + cam.d * sin(pitch), cam.t.z + cam.d * cos(yaw) * cos(pitch)); camera.lookAt(cam.t);
+  const k = film >= 0 ? 1 : 1 - Math.exp(-dt * 4.2); if (rush < 0) { cam.t.lerp(goal.t, k); for (const q of ['yaw', 'pitch', 'd', 'ox', 'oy']) cam[q] = lerp(cam[q], goal[q], k); }
+  const hand = slow || !(open || film >= 0) ? 0 : film >= 0 ? .007 : .0035, yaw = cam.yaw + hand * (sin(T * 1.3) + .5 * sin(T * 2.9 + 1)), pitch = cam.pitch + hand * (sin(T * 1.1 + 2) + .5 * sin(T * 3.3));
+  camera.position.set(cam.t.x + cam.d * sin(yaw) * cos(pitch), cam.t.y + cam.d * sin(pitch), cam.t.z + cam.d * cos(yaw) * cos(pitch)); camera.lookAt(cam.t); if (camera.roll) camera.rotateZ(camera.roll);
   camera.setViewOffset(W, H, cam.ox * W, cam.oy * H, W, H);
   world.fog.near = cam.d * 1.15 + 14; world.fog.far = cam.d * 2.4 + 130;
   const sh = min(60, cam.d * .62), sc = sun.shadow.camera; if (abs(sc.right - sh) > .5) { sc.left = sc.bottom = -sh; sc.right = sc.top = sh; sc.near = 1; sc.far = 260; sc.updateProjectionMatrix(); }
   sun.shadow.normalBias = .02 + sh * .005; sun.target.position.copy(cam.t); sun.position.copy(cam.t).add(P.set(-62, 66, 44)); rim.target.position.copy(cam.t); rim.position.copy(cam.t).add(P.set(...SUN).multiplyScalar(100));
-  const date = time.valueAsNumber, focus = arriving ? 'sleeper' : film >= 0 ? reel[film].k : open;
+  const date = time.valueAsNumber, focus = film >= 0 ? reel[film].k : open;
   camera.updateMatrixWorld();
   for (const q of keys) {
     const s = S[q]; if (!s) continue; s.act = lerp(s.act, s.want, 1 - Math.exp(-dt * 1.7)); if (s.act < .002 && !s.want) s.act = 0; s.up = lerp(s.up, date >= s.born ? 1 : 0, 1 - Math.exp(-dt * 5));
     const near = !focus || focus === q || cam.t.distanceTo(at[q]) < 45; if (near && s.up > .03) s.tick(T + s.r, s.act, slow ? 0 : dt);
     const block = focus && focus !== q && at[q].distanceTo(camera.position) < cam.d * 1.02 + 2; s.gone = lerp(s.gone || 0, block ? 1 : 0, 1 - Math.exp(-dt * 7)); s.root.visible = s.up > .03 && s.gone < .97; s.root.scale.setScalar(max(.01, s.up * (1 - s.gone))); s.root.position.y = (s.up - 1) * 12 + (slow ? 0 : sin(T * .5 + at[q].x) * .22);
     // labels
-    if (!open && !arriving && film < 0) { P.copy(at[q]); P.y = q === 'time' ? -2 : -1.2; P.z += tall && !PLACES[q] ? s.r * .9 : s.r; P.project(camera); const on = P.z < 1 && s.up > .6 && (PLACES[q] || hot === q || cam.d < (s.info.size ? (tall ? 160 : 118) : (tall ? 145 : 100))); s.el.style.opacity = on && (1 - P.y) / 2 * H > (W <= 1260 ? 172 : 84) ? 1 : 0; s.el.style.transform = `translate(${((P.x + 1) / 2 * W).toFixed(1)}px,${((1 - P.y) / 2 * H).toFixed(1)}px) translate(-50%,0)`; }
+    if (!open && rush < 0 && film < 0) { P.copy(at[q]); P.y = q === 'time' ? -2 : -1.2; P.z += tall && !PLACES[q] ? s.r * .9 : s.r; P.project(camera); const on = P.z < 1 && s.up > .6 && (PLACES[q] || hot === q || cam.d < (s.info.size ? (tall ? 160 : 118) : (tall ? 145 : 100))); s.el.style.opacity = on && (1 - P.y) / 2 * H > (W <= 1260 ? 172 : 84) ? 1 : 0; s.el.style.transform = `translate(${((P.x + 1) / 2 * W).toFixed(1)}px,${((1 - P.y) / 2 * H).toFixed(1)}px) translate(-50%,0)`; }
   }
   for (const w of wires) w.m.visible = S[w.k].up > .5 && !(S[w.k].gone > .5);
   for (const p of pulses) { const u = (T * p.v + p.o) % 1; if (!(ride && ride.p === p)) p.curve.getPointAt(u, p.s.position); else p.s.position.copy(goal.t).setY(-.8); p.s.visible = S[p.k].up > .5; }
   if (!LITE || ++beatN % 2) renderer.shadowMap.needsUpdate = true;
-  lens.focus = cam.d; lens.aperture = soft * (open || arriving || film >= 0 ? 1.5 : .22); lens.render(dt, T);
+  lens.focus = cam.d; lens.aperture = soft * (open || film >= 0 ? 1.5 : .22); lens.render(dt, T);
 }
 function sky() {
   const r = rng(31); dust(world, 420, '#fff0d8', .7, () => [(r() - .5) * 260, -30 + r() * 60, (r() - .5) * 220], 3);
@@ -251,15 +240,17 @@ function sky() {
 $('index').innerHTML = stops.map(k => `<button data-k="${k}" style="--c:${(PLACES[k] || DREAMS[k]).color}"><i></i>${esc((PLACES[k] || DREAMS[k]).name)}</button>`).join('');
 $('index').onclick = e => { const b = e.target.closest('button'); if (b) enter(b.dataset.k); };
 const live = JSON.parse($('dream-data').textContent); for (const k in DREAMS) Object.assign(DREAMS[k], live[DREAMS[k].slug]); // live links and screenshots, from the case study data
-const rest = () => new Promise(r => setTimeout(r)), bar = $('enter'); // lets the page paint while islands are built
+const rest = () => new Promise(r => setTimeout(r)), way = self.__arrive; // lets the page paint while islands are built
 canvas.addEventListener('webglcontextrestored', () => mood(now));
 if (root.classList.contains('dreaming')) {
-  document.body.classList.add('intro');
-  for (let i = 0; i < keys.length; i++) { grow(keys[i], i); bar.style.setProperty('--p', (i + 1) / keys.length); if (i % 2) await rest(); }
+  for (let i = 0; i < keys.length; i++) { grow(keys[i], i); await rest(); }
   neurons(); sky(); lens = new Lens(renderer, world, camera); if (calm.matches) lens.blur = false; mood(now); resize();
   const hash = () => { const h = location.hash.slice(1), k = h === 'talk' ? 'wake' : h; if (S[k] && k !== open) { enter(k, true); snap(); return true; } };
-  wind(); ready = true; document.body.classList.add('ready'); bar.textContent = 'Enter my mind';
-  if (!hash()) { if (store('ek-dreamed')) { land(); snap(); } else arrive(); }
+  wind(); home(); snap();
+  // draw the first frames of the arrival before saying so, while nobody is looking
+  if (way && way.state !== 'done') { frame(); await rest(); camera.fov = 86; camera.updateProjectionMatrix(); frame(); camera.fov = 32; camera.updateProjectionMatrix(); arriving = true; }
+  ready = true; document.body.classList.add('ready');
+  if (arriving) way.ready({ land: () => { land(); snap(); }, burst, landed: () => {} }); else if (!hash()) { land(); snap(); }
   addEventListener('hashchange', hash); renderer.setAnimationLoop(frame);
-  if (/[?&]studio/.test(location.search)) self.__scene = { S, cam, goal, renderer, enter, leave, snap, lens, camera, world, mood, home, land, arrive }; // for tests and for rendering the stills
+  if (/[?&]studio/.test(location.search)) self.__scene = { S, cam, goal, renderer, enter, leave, snap, lens, camera, world, mood, home, land, burst }; // for tests and for rendering the stills
 }

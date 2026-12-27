@@ -1,6 +1,7 @@
 // Modelling kit. Scenes are described in code with a Builder, then baked into one physically
 // based mesh per island (plus one light-emitting mesh). Surfaces such as rock, wood and cloth
 // are procedural, driven by a small 3D noise texture, so there are no image files to load.
+import { FIGURE } from './figure.js';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 export { THREE };
@@ -17,7 +18,7 @@ export function noise(x, y, z, k = 0) {
 }
 
 // ---- surfaces: [roughness, metalness, pattern]
-const SURF = { paint: [.55, 0, 0], rock: [.95, 0, 1], ground: [.97, 0, 2], wood: [.72, 0, 3], metal: [.3, 1, 4], cloth: [.88, 0, 5], leaf: [.7, 0, 6], water: [.06, 0, 7], cloud: [1, 0, 8], sand: [.95, 0, 9], gloss: [.2, 0, 0], hair: [.8, 0, 11], skin: [.58, 0, 10] };
+const SURF = { paint: [.55, 0, 0], rock: [.95, 0, 1], ground: [.97, 0, 2], wood: [.72, 0, 3], metal: [.3, 1, 4], cloth: [.88, 0, 5], leaf: [.7, 0, 6], water: [.06, 0, 7], cloud: [1, 0, 8], sand: [.95, 0, 9], gloss: [.2, 0, 0], hair: [1, 0, 11], skin: [.58, 0, 10] };
 const BY = {};
 for (const [k, l] of Object.entries({
   metal: '#c9ccd0 #8f9296 #c7d0d3 #d6dad8 #e9eef2 #aeb9b8 #d9e0d6 #ffd36e #e8b84c #ffdf9a #c98f3c',
@@ -73,6 +74,24 @@ export function weld(p) {
   for (let i = 0; i < ks.length; i++) { const a = map.get(ks[i]), l = Math.hypot(...a) || 1; n[i * 3] = a[0] / l; n[i * 3 + 1] = a[1] / l; n[i * 3 + 2] = a[2] / l; }
   return n;
 }
+
+// ---- the figure: one sculpted body, posed by five joints a side
+let BODY; const body = () => { if (BODY) return BODY; const { n, f, data } = FIGURE, s = atob(data), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); const at = n * 6, ic = at + f * 6; return BODY = { n, v: new Int16Array(u.buffer.slice(0, at)), i: new Uint16Array(u.buffer.slice(at, ic)), c: u.subarray(ic, ic + n * 3), w: u.subarray(ic + n * 3, ic + n * 7), m: u.subarray(ic + n * 7) }; };
+function pose(F, o) {
+  const out = new Float32Array(F.n * 3), { shoulder: S0, elbow: E0, wrist: R0, hip: H0, knee: K0 } = FIGURE, rest = Math.atan2(E0[0] - S0[0], S0[1] - E0[1]), arm = max(.16, o.arm ?? .16), lift = arm - rest, bend = .28 + (o.reach || 0) * 2.6, wide = (o.wide ?? .0) * 1.4 - .05, sit = o.sit ? PI / 2 : 0, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), J = new THREE.Vector3(), X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1);
+  const fore = Math.atan2(R0[0] - E0[0], E0[1] - R0[1]) - rest, front = Math.atan2(R0[2] - E0[2], Math.hypot(R0[0] - E0[0], R0[1] - E0[1])); // how far the rest pose is already bent
+  for (let i = 0; i < F.n; i++) {
+    const x = F.v[i * 3] / 8e3, side = x < 0 ? -1 : 1, w = [0, 1, 2, 3].map(q => F.w[i * 4 + q] / 255); a.set(x * side, F.v[i * 3 + 1] / 8e3, F.v[i * 3 + 2] / 8e3);
+    if (w[0] > 0) { // straighten, bend at the elbow, then swing from the shoulder
+      J.fromArray(E0); c.copy(a).sub(J).applyAxisAngle(Z, -fore * .8).applyAxisAngle(X, front * .8 - bend).add(J); b.copy(a); J.fromArray(S0); for (const q of [b, c]) q.sub(J).applyAxisAngle(Z, lift).applyAxisAngle(X, -(o.reach || 0) * .9).add(J); a.multiplyScalar(1 - w[0]).addScaledVector(b, w[0] - min(w[0], w[1])).addScaledVector(c, min(w[0], w[1]));
+    } else if (w[2] > 0) {
+      J.fromArray(K0); c.copy(a).sub(J).applyAxisAngle(X, sit).add(J); b.copy(a); J.fromArray(H0); for (const q of [b, c]) q.sub(J).applyAxisAngle(Z, wide).applyAxisAngle(X, -sit).add(J); a.multiplyScalar(1 - w[2]).addScaledVector(b, w[2] - min(w[2], w[3])).addScaledVector(c, min(w[2], w[3]));
+    }
+    out[i * 3] = a.x * side; out[i * 3 + 1] = a.y - (sit ? H0[1] - .56 : 0); out[i * 3 + 2] = a.z;
+  }
+  return out;
+}
+function weldIndexed(v, I) { const n = new Float32Array(v.length); for (let i = 0; i < I.length; i += 3) { const [a, b, c] = [I[i] * 3, I[i + 1] * 3, I[i + 2] * 3]; U.set(v[b] - v[a], v[b + 1] - v[a + 1], v[b + 2] - v[a + 2]); W.set(v[c] - v[a], v[c + 1] - v[a + 1], v[c + 2] - v[a + 2]); U.cross(W); for (const j of [a, b, c]) { n[j] += U.x; n[j + 1] += U.y; n[j + 2] += U.z; } } for (let i = 0; i < n.length; i += 3) { const l = Math.hypot(n[i], n[i + 1], n[i + 2]) || 1; n[i] /= l; n[i + 1] /= l; n[i + 2] /= l; } return n; }
 
 // Colours are CSS strings; a leading "!" makes the shape give off light. o.m names a surface.
 // For box, cyl and cone, y is the underside of the shape; for ico it is the centre.
@@ -133,15 +152,11 @@ export class Builder {
   }
   cloud(x, y, z, s = 1) { (this.puffs ??= []).push([x, y, z, s]); return this; }
   rock(x, y, z, r = .5, c = '#6d7f7a') { return this.ico(c, r, x, y + r * .3, z, 0, { j: r * .75, ry: x * 3, m: 'rock' }); }
+  // Elombe, or somebody in Elombe's shape: arm lifts the arms (0 hangs, 1.57 is level), reach brings the hands forward, sit sits
   person(x, y, z, o = {}) {
-    const p = new Builder(3), top = o.c || '#c9a45c', leg = o.leg || '#26343b', skin = o.skin || '#6f4429', arm = o.arm || .35, T = { m: 'cloth' };
-    if (o.sit) for (const s of [-1, 1]) { p.limb(leg, [s * .1, .49, 0], [s * .11, .5, .4], .1, .08, 5, T); p.limb(leg, [s * .11, .5, .4], [s * .11, .05, .4], .08, .06, 5, T); p.ico('#1c1a1c', .08, s * .11, .04, .45, 1, { s: [.8, .6, 1.4] }); }
-    else for (const s of [-1, 1]) { const f = s * (.1 + (o.wide || .03) * .5); p.limb(leg, [s * .09, .58, 0], [f, .06, 0], .1, .065, 5, T); p.ico('#1c1a1c', .08, f, .04, .05, 1, { s: [.8, .6, 1.45] }); }
-    const h = o.sit ? .42 : .52;
-    p.add(new THREE.CapsuleGeometry(.165, .27, 6, 16), top, 0, h + .3, 0, { s: [1.18, 1, .78], m: 'cloth' });
-    for (const s of [-1, 1]) { const a = [s * .19, h + .46, 0], e = [s * (.2 + sin(arm) * .25), h + .46 - cos(arm) * .24, (o.reach || .05) * .3], w = [s * (.2 + sin(arm) * .44), h + .46 - cos(arm) * .46, o.reach || .07]; p.ico(top, .075, ...a, 1, T); p.limb(top, a, e, .068, .056, 5, T); p.ico(top, .056, ...e, 1, T); p.limb(top, e, w, .056, .042, 5, T); p.ico(skin, .05, w[0], w[1] - .02, w[2], 1, { m: 'skin' }); }
-    p.cyl(skin, .06, .07, .12, 0, h + .5, 0, 6, { m: 'skin' }); p.ico(skin, .155, 0, h + .73, .005, 1, { s: [.86, 1.1, .96], m: 'skin' }); p.ico('#17161a', .16, 0, h + .77, -.022, 1, { s: [.9, .96, .98], m: 'hair' }); p.ico(skin, .03, 0, h + .71, .15, 1, { m: 'skin' });
-    return this.put(p, x, y, z, o.ry || 0, o.s || 1);
+    const F = body(), v = pose(F, o), n = weldIndexed(v, F.i), tint = [o.skin && C.set(o.skin).clone(), C.set(o.c || '#b08a45').clone(), C.set(o.leg || '#1c2730').clone(), C.set('#15110f').clone()], M_ = ['skin', 'cloth', 'cloth', 'gloss', 'gloss'], p = new Builder(3), base = .062, V_ = [];
+    for (const j of F.i) { const m = F.m[j], q = [F.c[j * 3] / 255, F.c[j * 3 + 1] / 255, F.c[j * 3 + 2] / 255]; let c = { r: q[0] * q[0], g: q[1] * q[1], b: q[2] * q[2] }, sf = M_[m]; if (m === 0 && c.r + c.g + c.b < .055) sf = 'hair'; else if (m === 0 && tint[0]) { const l = (c.r + c.g + c.b) / 3 / base; c = { r: tint[0].r * l, g: tint[0].g * l, b: tint[0].b * l }; } else if (m && m < 4) c = tint[m]; V_.push({ p: [v[j * 3], v[j * 3 + 1], v[j * 3 + 2]], n: [n[j * 3], n[j * 3 + 1], n[j * 3 + 2]], c, m: sf }); }
+    p.raw(V_, 'skin'); return this.put(p, x, y, z, o.ry || 0, o.s || 1);
   }
   mesh() {
     const g = new THREE.Group(), u8 = (a, k) => { const q = new Uint8Array(a.length); for (let i = 0; i < a.length; i++) q[i] = min(255, max(0, a[i] * 255 + .5)); return new THREE.BufferAttribute(q, 3, true); };

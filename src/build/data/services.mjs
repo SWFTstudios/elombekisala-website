@@ -1,6 +1,7 @@
 // Services, grouped the way clients ask for help. Every service lists the
 // projects that prove it (slugs from projects.mjs). Payload CMS is new in the
 // toolkit for 2026: it is offered, but no shipped project is claimed for it.
+// fig names the service's film shot and world describes it (src/worlds/scenes.py, clips in assets/films/).
 
 export const groups = [
   { id: 'build', label: 'Build it', note: 'From a blank page to launch' },
@@ -11,7 +12,8 @@ export const groups = [
 
 export const services = [
   {
-    slug: 'marketing-sites', group: 'build', art: 'browser', fig: 'wireframe',
+    slug: 'marketing-sites', group: 'build', fig: 'a wall that opens',
+    world: 'A blank concrete wall the size of a building turns open, panel by panel, onto a sunrise on the other side. One person stands on the jetty in front of it.',
     title: 'Marketing & brand sites',
     short: 'Webflow or hand-built on Cloudflare, whichever suits how you’ll run it.',
     intro: 'A site that looks like your brand, loads fast and is easy to keep current. I design it, build it in Webflow or as a static site on Cloudflare, and hand it over with the editing set up for your team.',
@@ -20,7 +22,8 @@ export const services = [
     tools: ['Figma', 'Webflow', 'Cloudflare Workers', 'GSAP · Lenis', 'SEO · Schema']
   },
   {
-    slug: 'shopify', group: 'build', art: 'storefront', fig: 'storefront',
+    slug: 'shopify', group: 'build', fig: 'the endless high street',
+    world: 'A street of lit shops at night that climbs into the sky and curves back overhead, with shoppers still walking along it.',
     title: 'Shopify stores',
     short: 'Themes, catalogs and launches for stores that need to sell, not just exist.',
     intro: 'I run Shopify stores for a family of consumer brands: themes, catalog structure, collections, launches and the help content owners need. I can start a store, clean one up, or launch a product on it.',
@@ -29,7 +32,8 @@ export const services = [
     tools: ['Shopify', 'Figma', 'GA4 · GTM · PostHog']
   },
   {
-    slug: 'web-apps', group: 'build', art: 'stack', fig: 'stack',
+    slug: 'web-apps', group: 'build', fig: 'every layer, lit',
+    world: 'A glass tower at dusk whose floors let go of each other and hang in the air, with the glowing core that joins them in plain sight.',
     title: 'Web apps',
     short: 'Accounts, data, payments and AI, from the first screen to production.',
     intro: 'Products people sign in to and use every day. I build on Cloudflare Workers with D1 databases, so apps are fast everywhere and cheap to run, with AI features where they genuinely help.',
@@ -38,7 +42,8 @@ export const services = [
     tools: ['Cloudflare Workers', 'D1 · KV · R2', 'Claude API', 'Stripe', 'Playwright · CI']
   },
   {
-    slug: 'ios-apps', group: 'build', art: 'phone', fig: 'geofence',
+    slug: 'ios-apps', group: 'build', fig: 'the map stands up',
+    world: 'A phone as large as a city block lying on the water. The map on its screen rises into real buildings along a lit route.',
     title: 'iOS apps',
     short: 'Native SwiftUI apps with location, subscriptions and a real backend.',
     intro: 'Native iPhone apps built in SwiftUI, with the backend to support them. I take an app from idea to App Store review: background location, notifications, subscriptions, privacy and account deletion included.',
@@ -47,7 +52,8 @@ export const services = [
     tools: ['Swift / SwiftUI', 'Firebase', 'Cloudflare Workers', 'Twilio']
   },
   {
-    slug: 'portals-and-tools', group: 'build', art: 'dashboard', fig: 'dashboard',
+    slug: 'portals-and-tools', group: 'build', fig: 'two sides, one corridor',
+    world: 'Someone walks down a hotel corridor that twists ahead of them like a barrel, until the far end is upside down.',
     title: 'Client portals & internal tools',
     short: 'One product, two sides: what your clients see and what your team runs.',
     intro: 'Portals where clients track their project and pay, and tools that replace the spreadsheets your team passes around. Built around how people actually work, with roles and permissions.',
@@ -56,7 +62,8 @@ export const services = [
     tools: ['Cloudflare Workers', 'D1 · KV · R2', 'Three.js', 'Stripe']
   },
   {
-    slug: 'learning-platforms', group: 'build', art: 'cards', fig: 'flashcards',
+    slug: 'learning-platforms', group: 'build', fig: 'books become stairs',
+    world: 'Looking up through a library as tall as a skyscraper, open to the sky, as its giant books slide out of the walls to make a staircase.',
     title: 'Learning platforms',
     short: 'Courses, progress and practice in one place, online or off.',
     intro: 'Learning products that keep people coming back: structured levels, spaced repetition, checkpoints, streaks and reminders, with AI practice where it adds something a textbook can’t.',
@@ -65,7 +72,8 @@ export const services = [
     tools: ['Cloudflare Workers', 'D1 · KV · R2', 'Claude API', 'Twilio']
   },
   {
-    slug: 'payments-and-booking', group: 'connect', art: 'calendar', fig: 'checkout',
+    slug: 'payments-and-booking', group: 'connect', fig: 'everything lines up',
+    world: 'Great brass rings turning around a small sun swing into line above the water, and a beam of light shoots straight up.',
     title: 'Payments & booking',
     short: 'Take money, deposits and bookings online the day you launch.',
     intro: 'Let customers pay and book without a phone call. Packages, deposits, subscriptions and self-scheduling, wired into your site and your calendar.',
@@ -74,7 +82,8 @@ export const services = [
     tools: ['Stripe', 'Cal.com', 'Cloudflare Workers', 'Airtable']
   },
   {
-    slug: 'automation', group: 'connect', art: 'flow', fig: 'pipeline',
+    slug: 'automation', group: 'connect', fig: 'one push',
+    world: 'A ring of stone slabs as tall as a building, standing in the sea. One push, and they fall one after another all the way around.',
     title: 'CRM & automation',
     short: 'Leads, follow-up and admin connected, so nothing falls through.',
     intro: 'Every form, sale and booking lands in one place and triggers the right follow-up. I connect your site to a CRM, emails and texts, and use AI to draft where a human still approves.',
@@ -83,7 +92,8 @@ export const services = [
     tools: ['Airtable', 'Make · Zapier', 'Twilio', 'Claude API']
   },
   {
-    slug: 'payload-cms', group: 'improve', art: 'cms', fig: 'blocks', isNew: true,
+    slug: 'payload-cms', group: 'improve', fig: 'any order you like', isNew: true,
+    world: 'An apartment building whose rooms slide out into the air like drawers, ready to be put back in a different order.',
     title: 'A CMS anyone can edit',
     short: 'Payload CMS or Webflow CMS: editing that doesn’t need a developer on call.',
     intro: 'Your team should be able to change a headline, add a page or publish a product without a ticket. I set up Webflow CMS for marketing teams, and now Payload CMS for sites and apps that need more: a free, open-source CMS that lives in your own codebase.',
@@ -107,7 +117,8 @@ export const services = [
     }
   },
   {
-    slug: 'migrations', group: 'improve', art: 'migrate', fig: 'migration',
+    slug: 'migrations', group: 'improve', fig: 'moved with the lights on',
+    world: 'One townhouse lifts clean out of its row above a wet street, foundations and all, with every window still lit.',
     title: 'Migrations',
     short: 'Move platforms without losing what works.',
     intro: 'Outgrown Webflow hosting, stuck with a slow theme, or paying too much for video? I move sites to a better home and keep the design, content and SEO you already have.',
@@ -116,7 +127,8 @@ export const services = [
     tools: ['Webflow', 'Cloudflare Workers', 'D1 · KV · R2', 'GSAP · Lenis']
   },
   {
-    slug: 'speed-and-seo', group: 'improve', art: 'gauge', fig: 'gauge',
+    slug: 'speed-and-seo', group: 'improve', fig: 'a clear run',
+    world: 'Thick concrete walls slide until every doorway lines up, and one clear path of light runs straight through to the person waiting at the end.',
     title: 'Speed, SEO & hosting costs',
     short: 'Faster pages, better rankings and smaller bills.',
     intro: 'Speed and search are built, not bolted on. I trim what slows pages down, structure content for Google and AI answers, and move hosting to the edge where it costs less.',
@@ -125,7 +137,8 @@ export const services = [
     tools: ['SEO · Schema', 'Cloudflare Workers', 'GA4 · GTM · PostHog', 'Playwright · CI']
   },
   {
-    slug: 'team-partner', group: 'partner', art: 'orbit', fig: 'orbit',
+    slug: 'team-partner', group: 'partner', fig: 'two cities meet',
+    world: 'Two cities, one hanging upside down above the other, come together until a person on each rooftop can reach the same light.',
     title: 'Embedded developer & agency partner',
     short: 'Join your team for a launch, a season or ongoing work.',
     intro: 'I’ve spent three years as the web developer for a multi-brand company, shipping across many sites at once. I can join your team, or work white-label for your agency, per project or ongoing.',
