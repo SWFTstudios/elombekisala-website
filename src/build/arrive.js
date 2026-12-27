@@ -17,7 +17,7 @@
   function out() { A.state = 'out'; b.classList.remove('intro'); A.world.land(); box.classList.add('melt'); setTimeout(function () { box.classList.remove('melt'); done() }, 900) }
   function wait() { A.state = 'wait'; b.classList.add('falling'); if (A.world) out() }
   function enter() {
-    if (A.state !== 'asleep') return; if (calm.matches) return wait(); fetchFilm(); A.state = 'fall'; b.classList.add('falling'); b.classList.remove('intro'); $('fallskip').hidden = false;
+    if (A.state !== 'asleep') return; if (calm.matches) return wait(); fetchFilm(); A.state = 'fall'; b.classList.add('falling'); b.classList.remove('intro'); $('fallskip').hidden = false; if (v.currentTime) v.currentTime = 0;
     var started = 0, t0 = performance.now(); var p = v.play(); if (p) p.catch(function () { if (A.state === 'fall') wait() });
     requestAnimationFrame(function tick(now) {
       if (A.state !== 'fall') return; var t = v.currentTime, n = HOLE.length, f = t * FPS - (N - n), left = v.duration - t;
