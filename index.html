@@ -131,7 +131,7 @@ if (!h.classList.contains('dreaming')) return;
 var A = window.__arrive = { state: 'asleep', world: null, ready: function (w) { A.world = w; if (A.state === 'wait') out() }, close: function () { done() } };
 if (seen || location.hash.length > 1) { A.state = 'done'; box.hidden = true; return }
 b.classList.add('intro', 'asleep');
-var up = innerHeight > innerWidth, src = '/assets/dream/fall-' + (up ? 'tall' : 'wide') + (v.canPlayType('video/mp4; codecs="avc1.640028"') ? '.mp4' : '.webm') + '?v=41e082c6', asked = 0;
+var up = innerHeight > innerWidth, src = '/assets/dream/fall-' + (up ? 'tall' : 'wide') + (v.canPlayType('video/mp4; codecs="avc1.640028"') ? '.mp4' : '.webm') + '?v=4edfe600', asked = 0;
 function fetchFilm() { if (asked) return; asked = 1; v.preload = 'auto'; v.src = src; v.load() }
 var c = navigator.connection || {}; if (!calm.matches && !c.saveData) fetchFilm();
 function done() { A.state = 'done'; b.classList.remove('asleep', 'falling'); box.hidden = true; box.style.cssText = ''; try { v.pause(); v.currentTime = 0 } catch (e) {} }
@@ -451,42 +451,42 @@ addEventListener('keydown', function (e) { if (A.state === 'asleep' && (e.key ==
   <a href="/services/#build" class="group-cell"><span>Build it <span class="svc-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></span><span class="mono">6 services</span></a><a href="/services/#connect" class="group-cell"><span>Connect it <span class="svc-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></span><span class="mono">2 services</span></a><a href="/services/#improve" class="group-cell"><span>Improve it <span class="svc-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></span><span class="mono">3 services</span></a><a href="/services/#partner" class="group-cell"><span>Join your team <span class="svc-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></span><span class="mono">alongside your team</span></a>
 </div>
     <div class="svc-grid"><a href="/services/marketing-sites/" class="svc-card" data-group="build" style="--i:0">
-  <div class="svc-art"><span class="shot" data-film><img src="/assets/films/marketing-sites.webp?v=8cb004fb" alt="" width="1600" height="800" loading="lazy" decoding="async"><video muted playsinline preload="none" tabindex="-1" aria-hidden="true" data-mp4="/assets/films/marketing-sites.mp4?v=fb84bfe3" data-webm="/assets/films/marketing-sites.webm?v=cd031cb1"></video></span></div>
+  <div class="svc-art"><span class="shot" data-film><img src="/assets/films/marketing-sites.webp?v=8cb004fb" alt="" width="1600" height="800" loading="lazy" decoding="async"><video muted playsinline preload="none" tabindex="-1" aria-hidden="true" data-mp4="/assets/films/marketing-sites.mp4?v=66464d1d" data-webm="/assets/films/marketing-sites.webm?v=841f7009"></video></span></div>
   <div class="svc-body">
     <div class="svc-meta mono"><span>01</span><span>// build it</span></div>
     <h3 class="svc-title">Marketing &amp; brand sites <span class="svc-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></h3>
     <p>Webflow or hand-built on Cloudflare, whichever suits how you’ll run it.</p>
   </div>
 </a><a href="/services/shopify/" class="svc-card" data-group="build" style="--i:1">
-  <div class="svc-art"><span class="shot" data-film><img src="/assets/films/shopify.webp?v=23ea7432" alt="" width="1600" height="800" loading="lazy" decoding="async"><video muted playsinline preload="none" tabindex="-1" aria-hidden="true" data-mp4="/assets/films/shopify.mp4?v=55c57e08" data-webm="/assets/films/shopify.webm?v=e9f92509"></video></span></div>
+  <div class="svc-art"><span class="shot" data-film><img src="/assets/films/shopify.webp?v=23ea7432" alt="" width="1600" height="800" loading="lazy" decoding="async"><video muted playsinline preload="none" tabindex="-1" aria-hidden="true" data-mp4="/assets/films/shopify.mp4?v=40b3d80b" data-webm="/assets/films/shopify.webm?v=7881dcf0"></video></span></div>
   <div class="svc-body">
     <div class="svc-meta mono"><span>02</span><span>// build it</span></div>
     <h3 class="svc-title">Shopify stores <span class="svc-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></h3>
     <p>Themes, catalogs and launches for stores that need to sell, not just exist.</p>
   </div>
 </a><a href="/services/web-apps/" class="svc-card" data-group="build" style="--i:2">
-  <div class="svc-art"><span class="shot" data-film><img src="/assets/films/web-apps.webp?v=0223993d" alt="" width="1600" height="800" loading="lazy" decoding="async"><video muted playsinline preload="none" tabindex="-1" aria-hidden="true" data-mp4="/assets/films/web-apps.mp4?v=58669356" data-webm="/assets/films/web-apps.webm?v=894cc6eb"></video></span></div>
+  <div class="svc-art"><span class="shot" data-film><img src="/assets/films/web-apps.webp?v=0223993d" alt="" width="1600" height="800" loading="lazy" decoding="async"><video muted playsinline preload="none" tabindex="-1" aria-hidden="true" data-mp4="/assets/films/web-apps.mp4?v=c862cd66" data-webm="/assets/films/web-apps.webm?v=d7fbcd1d"></video></span></div>
   <div class="svc-body">
     <div class="svc-meta mono"><span>03</span><span>// build it</span></div>
     <h3 class="svc-title">Web apps <span class="svc-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></h3>
     <p>Accounts, data, payments and AI, from the first screen to production.</p>
   </div>
 </a><a href="/services/ios-apps/" class="svc-card" data-group="build" style="--i:3">
-  <div class="svc-art"><span class="shot" data-film><img src="/assets/films/ios-apps.webp?v=1c56d98b" alt="" width="1600" height="800" loading="lazy" decoding="async"><video muted playsinline preload="none" tabindex="-1" aria-hidden="true" data-mp4="/assets/films/ios-apps.mp4?v=1f3f8698" data-webm="/assets/films/ios-apps.webm?v=0ec8266f"></video></span></div>
+  <div class="svc-art"><span class="shot" data-film><img src="/assets/films/ios-apps.webp?v=1c56d98b" alt="" width="1600" height="800" loading="lazy" decoding="async"><video muted playsinline preload="none" tabindex="-1" aria-hidden="true" data-mp4="/assets/films/ios-apps.mp4?v=60554f62" data-webm="/assets/films/ios-apps.webm?v=89c32824"></video></span></div>
   <div class="svc-body">
     <div class="svc-meta mono"><span>04</span><span>// build it</span></div>
     <h3 class="svc-title">iOS apps <span class="svc-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></h3>
     <p>Native SwiftUI apps with location, subscriptions and a real backend.</p>
   </div>
 </a><a href="/services/portals-and-tools/" class="svc-card" data-group="build" style="--i:4">
-  <div class="svc-art"><span class="shot" data-film><img src="/assets/films/portals-and-tools.webp?v=ff10b631" alt="" width="1600" height="800" loading="lazy" decoding="async"><video muted playsinline preload="none" tabindex="-1" aria-hidden="true" data-mp4="/assets/films/portals-and-tools.mp4?v=d1c0dec0" data-webm="/assets/films/portals-and-tools.webm?v=63b22b97"></video></span></div>
+  <div class="svc-art"><span class="shot" data-film><img src="/assets/films/portals-and-tools.webp?v=ff10b631" alt="" width="1600" height="800" loading="lazy" decoding="async"><video muted playsinline preload="none" tabindex="-1" aria-hidden="true" data-mp4="/assets/films/portals-and-tools.mp4?v=31c14578" data-webm="/assets/films/portals-and-tools.webm?v=1acb68d3"></video></span></div>
   <div class="svc-body">
     <div class="svc-meta mono"><span>05</span><span>// build it</span></div>
     <h3 class="svc-title">Client portals &amp; internal tools <span class="svc-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></h3>
     <p>One product, two sides: what your clients see and what your team runs.</p>
   </div>
 </a><a href="/services/learning-platforms/" class="svc-card" data-group="build" style="--i:5">
-  <div class="svc-art"><span class="shot" data-film><img src="/assets/films/learning-platforms.webp?v=7620b9c0" alt="" width="1600" height="800" loading="lazy" decoding="async"><video muted playsinline preload="none" tabindex="-1" aria-hidden="true" data-mp4="/assets/films/learning-platforms.mp4?v=dc19d3ce" data-webm="/assets/films/learning-platforms.webm?v=fd34155d"></video></span></div>
+  <div class="svc-art"><span class="shot" data-film><img src="/assets/films/learning-platforms.webp?v=7620b9c0" alt="" width="1600" height="800" loading="lazy" decoding="async"><video muted playsinline preload="none" tabindex="-1" aria-hidden="true" data-mp4="/assets/films/learning-platforms.mp4?v=ed3d36bd" data-webm="/assets/films/learning-platforms.webm?v=63a36f84"></video></span></div>
   <div class="svc-body">
     <div class="svc-meta mono"><span>06</span><span>// build it</span></div>
     <h3 class="svc-title">Learning platforms <span class="svc-arrow"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></h3>
