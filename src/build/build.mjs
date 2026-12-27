@@ -263,7 +263,7 @@ const moreCard = m => `<a href="${m.url}" target="_blank" rel="noopener" class="
 
 const groupLabel = id => groups.find(g => g.id === id).label;
 // a service's film shot: the still is its last, impossible frame; films.js plays the shot when it comes into view
-const film = (name, { lead = false, alt = '', w = 1200, h = 750 } = {}) => { const f = x => `/assets/films/${name}${x}?v=${ver(`assets/films/${name}${x}`)}`; return `<span class="shot" data-film><img src="${f('.webp')}" alt="${esc(alt)}" width="${w}" height="${h}" ${lead ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">${existsSync(join(ROOT, `assets/films/${name}.mp4`)) ? `<video muted playsinline preload="none" tabindex="-1" aria-hidden="true" data-mp4="${f('.mp4')}" data-webm="${f('.webm')}"></video>` : ''}</span>`; };
+const film = (name, { lead = false, alt = '', w = 1600, h = 800 } = {}) => { const f = x => `/assets/films/${name}${x}?v=${ver(`assets/films/${name}${x}`)}`; return `<span class="shot" data-film><img src="${f('.webp')}" alt="${esc(alt)}" width="${w}" height="${h}" ${lead ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">${existsSync(join(ROOT, `assets/films/${name}.mp4`)) ? `<video muted playsinline preload="none" tabindex="-1" aria-hidden="true" data-mp4="${f('.mp4')}" data-webm="${f('.webm')}"></video>` : ''}</span>`; };
 const films = () => `<script defer src="/assets/js/films.js?v=${ver('assets/js/films.js')}"></script>`;
 const importMap = '<script type="importmap">{"imports":{"three":"/assets/vendor/three/three.module.min.js","three/addons/":"/assets/vendor/three/addons/"}}</script>';
 const svcCard = (sv, i) => `<a href="/services/${sv.slug}/" class="svc-card" data-group="${sv.group}" style="--i:${i}">
@@ -905,16 +905,14 @@ function serviceDetail(sv, i) {
   const next = services[(i + 1) % services.length];
   const proof = sv.proof.map(sl => bySlug[sl]).filter(Boolean);
   const body = `
-<section class="page-hero svc-hero">
-  <div class="wrap svc-hero-grid">
-    <div>
-      <a href="/services/" class="back mono" data-hero-in>← All services</a>
-      <p class="eyebrow" data-hero-in>${esc(groupLabel(sv.group).toLowerCase())} · ${String(i + 1).padStart(2, '0')}${sv.isNew ? ' · new' : ''}</p>
-      <h1 class="h1" data-split-hero>${esc(sv.title)}</h1>
-      <p class="lead svc-intro" data-hero-in>${esc(sv.intro)}</p>
-      <div class="hero-actions" data-hero-in><a href="/contact/" class="btn btn-lg" data-magnetic>${roll('Start a project')} ${arrowRight}</a></div>
-    </div>
-        <figure class="svc-hero-art" data-hero-in>${film(sv.slug, { lead: true, alt: sv.world })}<figcaption class="mono">${esc(sv.fig)}</figcaption></figure>
+<section class="svc-hero">
+  ${film(sv.slug, { lead: true, alt: sv.world, w: 1600, h: 800 })}
+  <div class="wrap svc-hero-text">
+    <a href="/services/" class="back mono" data-hero-in>← All services</a>
+    <p class="eyebrow" data-hero-in>${esc(groupLabel(sv.group).toLowerCase())} · ${String(i + 1).padStart(2, '0')}${sv.isNew ? ' · new' : ''}</p>
+    <h1 class="h1" data-split-hero>${esc(sv.title)}</h1>
+    <p class="lead svc-intro" data-hero-in>${esc(sv.intro)}</p>
+    <div class="hero-actions" data-hero-in><a href="/contact/" class="btn btn-lg" data-magnetic>${roll('Start a project')} ${arrowRight}</a></div>
   </div>
 </section>
 <div class="wrap cs-content">
