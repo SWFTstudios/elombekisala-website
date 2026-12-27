@@ -131,7 +131,7 @@ if (!h.classList.contains('dreaming')) return;
 var A = window.__arrive = { state: 'asleep', world: null, ready: function (w) { A.world = w; if (A.state === 'wait') out() }, close: function () { done() } };
 if (seen || location.hash.length > 1) { A.state = 'done'; box.hidden = true; return }
 b.classList.add('intro', 'asleep');
-var up = innerHeight > innerWidth, src = '/assets/dream/fall-' + (up ? 'tall' : 'wide') + (v.canPlayType('video/mp4; codecs="avc1.640028"') ? '.mp4' : '.webm') + '?v=4edfe600', asked = 0;
+var up = innerHeight > innerWidth, src = '/assets/dream/fall-' + (up ? 'tall' : 'wide') + (v.canPlayType('video/mp4; codecs="avc1.640028"') ? '.mp4' : '.webm') + '?v=bb57a3b2', asked = 0;
 function fetchFilm() { if (asked) return; asked = 1; v.preload = 'auto'; v.src = src; v.load() }
 var c = navigator.connection || {}; if (!calm.matches && !c.saveData) fetchFilm();
 function done() { A.state = 'done'; b.classList.remove('asleep', 'falling'); box.hidden = true; box.style.cssText = ''; try { v.pause(); v.currentTime = 0 } catch (e) {} }

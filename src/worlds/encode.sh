@@ -1,6 +1,6 @@
 #!/bin/bash
 # encode.sh <frames folder> <scene> [crf] : rendered frames -> assets/films/<scene>.mp4, .webm and .webp (the last frame)
-# Service shots: 16, 31 or 46 frames, the rest worked out between them, there and back = a loop of about 7 seconds that starts and ends on the still.
+# Service shots: 16, 31, 46, 61 or 91 frames (91 = every frame rendered, for fast motion), the rest worked out between them, there and back = a loop of about 7 seconds that starts and ends on the still.
 # The street (city): 25 frames, one between each two, one way, with a keyframe every third frame so scrolling can wind it.
 set -e; cd "$(dirname "$0")/../.."; in=$1; s=$2; q=${3:-26}; t=$(mktemp -d); mkdir -p assets/films; i=0
 for f in $(ls "$in"/$s-*.png); do n=$(basename "$f" .png); n=$((10#${n##*-})); if [ "$s" != city ] || ((n % 2 == 0)) || ((n == 47)); then ln -s "$(realpath "$f")" "$t/$(printf %03d $i).png"; i=$((i + 1)); fi; done
