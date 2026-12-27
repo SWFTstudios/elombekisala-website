@@ -10,7 +10,7 @@ Portfolio and résumé site for Elombe Kisala. Plain static HTML, generated from
 | Build-log commit highlights | `src/build/data/commits.json` |
 | Toolkit, experience, testimonials, process, contact links | `src/build/data/site.mjs` |
 | Services (12 services in 4 groups, incl. Payload CMS) | `src/build/data/services.mjs` |
-| Line-art illustrations and animated work previews (SVG) | `src/build/data/art.mjs` |
+| Animated work previews (SVG) | `src/build/data/art.mjs` |
 | Service detail pages, blog posts, privacy, terms | `src/content/pages/*.html` (blog list: `content/posts.json`) |
 | Styles | `assets/css/site.css` |
 | Interactions and motion | `assets/js/site.js` |
@@ -19,6 +19,7 @@ Portfolio and résumé site for Elombe Kisala. Plain static HTML, generated from
 | Dream models, one function per dream | `assets/js/dream/scenes.js` (built with the helpers in `kit.js`) |
 | Dream journey, camera, clicks and timeline | `assets/js/dream/app.js` |
 | Dream sky, clouds and camera effects | `assets/js/dream/lens.js` |
+| Service worlds: the 12 small 3D scenes on the services pages | models in `assets/js/dream/services.js`, lights and camera in `service-stage.js`, hover and touch in `service-live.js`, stills in `assets/services/` (redraw with `src/icons/render.mjs`, then `pack.py`) |
 | Dream styles, and the dream look on the other pages | `assets/css/dream.css` |
 | Pictures of the dreams (`<dream>-dusk.webp`, `<dream>-dawn.webp`) | `assets/dream/` |
 | Project images | `assets/work/<slug>/` (`cover.webp`, `cover-sm.webp`, gallery shots) |

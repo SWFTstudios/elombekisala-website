@@ -9,7 +9,7 @@ import { projects, more } from './data/projects.mjs';
 import { readFileSync as readJSON } from 'node:fs';
 import { site, nav, toolkit, capabilities, experience, education, testimonials, process as steps } from './data/site.mjs';
 import { groups, services } from './data/services.mjs';
-import { art, preview } from './data/art.mjs';
+import { preview } from './data/art.mjs';
 import { DREAMS, GARDEN } from '../../assets/js/dream/data.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -262,8 +262,13 @@ const moreCard = m => `<a href="${m.url}" target="_blank" rel="noopener" class="
 </a>`;
 
 const groupLabel = id => groups.find(g => g.id === id).label;
-const svcCard = (sv, i) => `<a href="/services/${sv.slug}/" class="svc-card" data-group="${sv.group}" data-draw>
-  <div class="svc-art">${art[sv.art]()}<span class="mono svc-fig">fig. ${String(i + 1).padStart(2, '0')} · ${esc(sv.fig)}</span>${sv.isNew ? '<span class="mono svc-new">new</span>' : ''}</div>
+// a service's small 3D world: a still for each sky, brought to life by service-live.js
+const world3d = (sv, { lead = false, alt = '' } = {}) => `<span class="world" data-world="${sv.slug}"${lead ? ' data-lead' : ''}>${['dusk', 'dawn'].map(m => `<img class="world-${m}" src="/assets/services/${sv.slug}-${m}.webp?v=${ver(`assets/services/${sv.slug}-${m}.webp`)}" alt="${esc(alt)}" width="1040" height="780" loading="lazy" decoding="async">`).join('')}</span>`;
+const importMap = '<script type="importmap">{"imports":{"three":"/assets/vendor/three/three.module.min.js","three/addons/":"/assets/vendor/three/addons/"}}</script>';
+const liveWorlds = `${importMap}
+<script>addEventListener('load',function(){var c=navigator.connection;if(!window.WebGL2RenderingContext||!('noModule' in HTMLScriptElement.prototype)||matchMedia('(prefers-reduced-motion: reduce)').matches||(c&&c.saveData))return;var m=document.createElement('script');m.type='module';m.src='/assets/js/dream/service-live.js?v=${ver('assets/js/dream/service-live.js')}';document.head.appendChild(m)})</script>`;
+const svcCard = (sv, i) => `<a href="/services/${sv.slug}/" class="svc-card" data-group="${sv.group}" style="--i:${i}">
+  <div class="svc-art">${world3d(sv)}<span class="mono svc-fig">fig. ${String(i + 1).padStart(2, '0')} · ${esc(sv.fig)}</span>${sv.isNew ? '<span class="mono svc-new">new</span>' : ''}</div>
   <div class="svc-body">
     <div class="svc-meta mono"><span>${String(i + 1).padStart(2, '0')}</span><span>// ${esc(groupLabel(sv.group).toLowerCase())}</span></div>
     <h3 class="svc-title">${esc(sv.title)} <span class="svc-arrow">${arrowRight}</span></h3>
@@ -399,7 +404,7 @@ function dreamWorld() {
   </form></div>
 </div>
 <script type="application/json" id="dream-data">${JSON.stringify(live).replace(/</g, '\\u003c')}</script>
-<script type="importmap">{"imports":{"three":"/assets/vendor/three/three.module.min.js","three/addons/":"/assets/vendor/three/addons/"}}</script>
+${importMap}
 <script>if(document.documentElement.classList.contains('dreaming')){var m=document.createElement('script');m.type='module';m.src='/assets/js/dream/app.js?v=${ver('assets/js/dream/app.js')}';m.onerror=function(){document.documentElement.classList.remove('dreaming');document.documentElement.classList.add('no3d')};document.head.appendChild(m)}</script>`;
 }
 
@@ -887,7 +892,8 @@ function servicesIndex() {
     <ol class="process-list">${steps.map(x => `<li class="process-step" data-reveal><span class="mono">${x.n}</span><div><h3>${x.title}</h3><p>${x.text}</p></div></li>`).join('')}</ol>
   </div>
 </section>
-${toolkitSection()}`;
+${toolkitSection()}
+${liveWorlds}`;
   return page({ title: 'Services · Elombe Kisala', description: 'Websites, Shopify stores, web and iOS apps, portals, payments, automation, Payload CMS, migrations and performance by Elombe Kisala, each backed by real projects.', path: '/services/', body, bodyClass: 'is-services' });
 }
 
@@ -904,7 +910,7 @@ function serviceDetail(sv, i) {
       <p class="lead svc-intro" data-hero-in>${esc(sv.intro)}</p>
       <div class="hero-actions" data-hero-in><a href="/contact/" class="btn btn-lg" data-magnetic>${roll('Start a project')} ${arrowRight}</a></div>
     </div>
-    <figure class="svc-hero-art" data-draw data-hero-in>${art[sv.art]()}<figcaption class="mono">fig. ${String(i + 1).padStart(2, '0')} · ${esc(sv.fig)}</figcaption></figure>
+    <figure class="svc-hero-art" data-hero-in>${world3d(sv, { lead: true, alt: sv.world })}<figcaption class="mono">fig. ${String(i + 1).padStart(2, '0')} · ${esc(sv.fig)}</figcaption></figure>
   </div>
 </section>
 <div class="wrap cs-content">
@@ -937,9 +943,10 @@ function serviceDetail(sv, i) {
   <a href="/services/${next.slug}/" class="next-link next-svc" data-cursor="Next">
     <span class="mono">Next service</span>
     <span class="next-title">${esc(next.title)}</span>
-    <span class="next-art" data-draw>${art[next.art]()}</span>
+    <span class="next-art">${world3d(next)}</span>
   </a>
-</nav>`;
+</nav>
+${liveWorlds}`;
   return page({ title: `${sv.title} · Services · Elombe Kisala`, description: `${sv.short} ${sv.intro}`.slice(0, 158), path: `/services/${sv.slug}/`, body, bodyClass: 'is-service',
     jsonld: [{ '@context': 'https://schema.org', '@type': 'Service', name: sv.title, description: sv.intro, provider: { '@type': 'Person', name: site.name, url: site.url }, areaServed: 'Worldwide' }] });
 }
